@@ -1,57 +1,83 @@
 \documentclass{book}
 
-\usepackage[ngerman,english]{babel}
+% covers for online versions:
+% front: jpeg quality 10 (typically)
+% back: png 8 (typically selective palette)
+
+\usepackage[ngerman,english,shorthands=off]{babel}
+\usepackage[serif=none]{cmgraded}
 \usepackage[includefoot,includehead]{geometry}
 \usepackage{fancyhdr}
 \usepackage{graphicx}
 \usepackage{titlesec}
+\usepackage{sectsty}
 \usepackage{contour}
 \usepackage{fontspec}
-\usepackage{sectsty}
 \usepackage{pdfpages}
-\usepackage[hidelinks]{hyperref}
+% (note: preview on mac displays filename instead as window title)
+\usepackage[hidelinks,pdfdisplaydoctitle=true]{hyperref}
 \usepackage{datetime2}
 \usepackage{microtype}
 
-% Dual language shortcuts
+% TODO remove again
+\usepackage{luacode}
+
+% Language shortcuts
 \newcommand{\en}[1]{\iflanguage{english}{#1}{}}
 \newcommand{\de}[1]{\iflanguage{ngerman}{#1}{}}
 
-% TODO If necessary adapt FakeBold before publication
-% (0.6 is same as in ELEMENTAL in autumn 2025)
-\setsansfont[
+% Build variants
+\directlua{
+  function seriesEnv(name, default, alt)
+    local v = os.getenv(name)
+    if v == nil or v == "" then v = default end
+    if not (v == default or v == alt) then
+      tex.error(name .. " must be '" .. default .. "' or '" .. alt .. "', not '" .. v .. "'")
+    end
+    tex.sprint(tostring(v == alt))
+  end}
+\newif\ifseriesRelease
+\csname seriesRelease\directlua{seriesEnv("XPHI_SERIES_BUILD", "snapshot", "release")}\endcsname
+\newif\ifseriesPaper
+\csname seriesPaper\directlua{seriesEnv("XPHI_SERIES_MEDIUM", "screen", "paper")}\endcsname
+
+% Series = PATAFONTd2400p20e17xAlteHaasGrotesk:
+% Yann Le Coroller's Alte Haas Grotesk fonts (which are already close to Neue Haas Grotesk
+% ("Helvetica") with some artifical bleeding) algorithmically made a bit heavier with PATAFONT
+% for optimal display and print by rasterizing at 2400dpi, growing with an ellpise by 20 pixels
+% laterally and 17 pixels vertically, and then potracing to TrueType glyphs.
+% The Series*.ttf files are strictly not for redistribution, except possibly with explicit permission
+% by all holders of copyrights and trademarks or something like that (none of that from my side).
+% (While, of course, as of around 2025, there are lots of typically a bit less beautiful Helvetica
+% clones with variously open or closed licences used on almost any website you might visit...)
+\setmainfont{Series}[
   Renderer=Node,
-  Path=../../,
+  Path=../,
   Extension=.ttf,
-  UprightFont=*Regular,
+  UprightFont=*,
   BoldFont=*Bold,
-  FakeBold=0.6,
-  SlantedFont=*Regular,
+  SlantedFont=*,
   BoldSlantedFont=*Bold,
   SlantedFeatures={FakeSlant=0.15},
   BoldSlantedFeatures={FakeSlant=0.15},
   Scale=0.98,
-]{AlteHaasGrotesk}
-\renewcommand{\familydefault}{\sfdefault}
+]
 
-% Historically defined by what was needed to fit the exactphilosophy core webpages in
-% in the “Space Time Elements at exactphilosophy.net” pocket books of 2020 and 2021
-% (and I still want them to fit in in tome 1 of the series); 85.5mm as already in discoveries
-% and I presume also in my dissertation at IBM Research / Uni Fribourg...
-% - ratio paperheight/paperwidth = 1.583... close to the golden ratio 1.618...
-% - textwidth: 120 - (0.64 + 0.5) x 25.4 = 91.044 mm
-% - textheight: 190 - (0.263 + 0.613) x 25.4 = 167.750 mm
-% - effective text height (without page number) measured ca. 145 mm
-%    => ratio 145 / 90 = 1.611... even closer to the golden ratio 1.618...
+% golden ratio between paper height and width
+% textwidth 85.5 mm to match core web
 \geometry{
   twoside=true,
-  paperwidth=120mm,
-  paperheight=190mm,
-  top=0.263in,
-  bottom=0.613in,
-  inner=0.64in,
-  outer=0.5in,
+  paperwidth=115mm,
+  inner=16.5mm,
+  outer=13mm,
   bindingoffset=0cm,
+  % => textwidth = 85.5mm
+  paperheight=168mm,
+  top=11.2mm,
+  headheight=0mm,
+  headsep=0mm,
+  bottom=11.1mm,
+  % => textheight = 163.8mm
 }
 
 % Redefine plain page style
@@ -68,44 +94,113 @@
 \setcounter{secnumdepth}{-1}
 
 % Some colors
-\definecolor{seriesDarkred}{rgb}{0.8,0.0,0.0}
-\definecolor{seriesTurquoise}{rgb}{0.008,0.710,0.686}
-\definecolor{seriesOdyssey}{rgb}{0,0,0.8}
+
+% turquoise (on cover 2/181/175, /256*0.875 = ca. 0,0.5,0.5, which is xphi in web...)
+\definecolor{seriesAlainStalder}{rgb}{0,0.5,0.5}
+\definecolor{seriesChapter}{rgb}{0,0.5,0.5}
 \definecolor{seriesXphi}{rgb}{0.0,0.5,0.5}
+% odyssey in web is 0.8, but darkblue is 0.7, again factor 0.875, calling it odyssey here...
+\definecolor{seriesSection}{rgb}{0,0,0.7}
+\definecolor{seriesOdyssey}{rgb}{0,0,0.7}
+
+\definecolor{seriesDarkred}{rgb}{0.8,0.0,0.0}
 \definecolor{seriesGray}{gray}{0.5}
 \definecolor{seriesDarkGray}{gray}{0.3}
 
-\newcommand{\txex}{t\seriesTomeEditionNo e\seriesTomeNo}
+% e.g. collective beings
+\definecolor{seriesBrightGreen}{rgb}{0.263,0.870,0.506}
+% e.g. zodiac signs
+\definecolor{seriesZodiacBlue}{rgb}{0,0.020,0.894}
+% e.g. i ching
+\definecolor{seriesIChingViolet}{rgb}{0.753,0.490,1}
+% pink/violet and green for above/below
+\definecolor{seriesPinkAbove}{rgb}{0.941,0.420,0.753}
+\definecolor{seriesGreenBelow}{rgb}{0.212,0.788,0.318}
+% dark blue for astro research
+\definecolor{seriesResearchBlue}{rgb}{0.016,0.082,0.722}
 
 % Outlined text in various colors
 \newcommand{\seriesOutline}[4]{\contourlength{#1}\contour{#2}{\textbf{\color{#3}#4}}}
 \newcommand{\seriesWhite}[1]{\seriesOutline{0.8pt}{black}{white}{#1}}
-\newcommand{\seriesRed}[1]{\seriesOutline{0.3pt}{seriesDarkred}{seriesDarkred}{#1}}
+\newcommand{\seriesRed}[1]{\seriesOutline{0.3pt}{black}{seriesDarkred}{#1}}
 \newcommand{\seriesBlack}[1]{\seriesOutline{0.3pt}{black}{black}{#1}}
+\newcommand{\seriesBrightGreen}[1]{\seriesOutline{0.5pt}{black}{seriesBrightGreen}{#1}}
+\newcommand{\seriesZodiacBlue}[1]{\seriesOutline{0.3pt}{black}{seriesZodiacBlue}{#1}}
+\newcommand{\seriesIChingViolet}[1]{\seriesOutline{0.5pt}{black}{seriesIChingViolet}{#1}}
+\newcommand{\seriesPinkAbove}[1]{\seriesOutline{0.5pt}{black}{seriesPinkAbove}{#1}}
+\newcommand{\seriesGreenBelow}[1]{\seriesOutline{0.5pt}{black}{seriesGreenBelow}{#1}}
+\newcommand{\seriesResearchBlue}[1]{\seriesOutline{0.3pt}{black}{seriesResearchBlue}{#1}}
+% series magpie
+\newcommand{\seriesMagpieTurquoise}[1]{\seriesOutline{0.2pt}{black}{seriesAlainStalder}{#1}}
 
 % My name as text and for second title page
 \newcommand{\seriesAuthor}{Alain Stalder}
-\newcommand{\seriesAuthorColor}{\seriesOutline{0.2pt}{black}{seriesTurquoise}{\seriesAuthor}}
+\newcommand{\seriesAuthorColor}{\seriesOutline{0.2pt}{black}{seriesAlainStalder}%
+{A\hspace{0.025em}l\hspace{0.025em}a\hspace{0.025em}i\hspace{0.025em}n
+S\hspace{0.025em}t\hspace{0.04em}a\hspace{0.025em}l\hspace{0.025em}d\hspace{0.025em}e\hspace{0.025em}r}}
+
+% Snapshots date and datetime (close by to get usually same date)
+\newcommand{\seriesSnapshotDate}{\DTMtoday}
+\newcommand{\seriesSnapshotDateTime}{\DTMnow}
+
+% ISBN includes
+\newcommand{\seriesSnapshot}{\en{SNAPSHOT}\de{SCHNAPPSCHUSS}}
+\newcommand{\seriesVolumeEditionISBN}{%
+\ifseriesRelease%
+\en{\input{en-isbn.txt} (Paperback)}%
+\de{\input{de-isbn.txt} (Taschenbuch)}%
+\else%
+{\color{red}ONLINE \seriesSnapshot\ \seriesSnapshotDateTime}%
+\fi}
+
+% PDF title
+
+\newcommand{\seriesVolumeEditionTitlePrefix}{%
+\en{Volume}\de{Band} \seriesVolumeNo\ %
+\en{Edition}\de{Ausgabe} \seriesVolumeEditionNo%
+}
+\newcommand{\seriesVolumeEditionPdfTitle}{%
+\ifseriesRelease%
+{\seriesVolumeEditionTitlePrefix \seriesVolumeTitleText}%
+\else%
+{\seriesVolumeEditionTitlePrefix\ ONLINE \seriesSnapshot\ \seriesSnapshotDate\ \seriesVolumeTitleText}%
+\fi}
+\newcommand{\seriesVolumeEditionPdfTitleHypersetup}{%
+  \hypersetup{
+    pdftitle={\seriesVolumeEditionPdfTitle},
+    pdfauthor={\seriesAuthor},
+  }
+}
+
+% Year to display for when the edition was first printed
+\newcommand{\seriesVolumeEditionYearFirstPrintedDisplay}{%
+\ifseriesRelease%
+\seriesVolumeEditionYearFirstPrinted%
+\else%
+{20\color{red}\,·\,·}%
+\fi}
 
 % Chapter titles in color and with less vertical space before text begins (middle number 50pt to -12pf)
-\titleformat{\chapter}[display]{\normalfont\huge\bfseries \color{seriesTurquoise}}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titleformat{\chapter}[display]{\normalfont\huge\bfseries \color{seriesChapter}}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
 \titlespacing*{\chapter}{0pt}{-12pt}{40pt}
 
 % Section titles in color
-\sectionfont{\color{seriesOdyssey}}
+\sectionfont{\color{seriesSection}}
 
 %••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
 % Front cover (for digital versions only)
 %••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
 
 \newcommand{\seriesFrontCover}{
-\en{\includepdf{\txex-en-front.jpg}}%
-\de{\includepdf{\txex-de-front.jpg}}
+\ifseriesRelease\else
+\en{\includepdf{en-alpha.jpg}}%
+\de{\includepdf{de-alpha.jpg}}
 \thispagestyle{empty}
 \mbox{ }
 \newpage
 \clearpage
-\setcounter{page}{1}}
+\setcounter{page}{1}
+\fi}
 
 %••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
 % First title page (just the title, no author, publisher, year)
@@ -115,7 +210,7 @@
 \vspace*{13.42mm}
 \noindent
 \begin{minipage}[t][90mm][t]{\textwidth}
-\seriesTomeTitle
+\seriesVolumeTitle
 \end{minipage}
 \newpage}
 
@@ -124,7 +219,7 @@
 %••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
 \newcommand{\seriesFirstTitlePageReverse}{
 \thispagestyle{empty}
-\mbox{ }
+\mbox{\ }
 \newpage}
 
 %••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
@@ -136,14 +231,14 @@
 \begin{center}{\large \seriesAuthorColor}\end{center}
 \vspace{2.4mm}
 \noindent
-\begin{minipage}[t][90mm][t]{\textwidth}
-\seriesTomeTitle
+\begin{minipage}[t][86mm][t]{\textwidth}
+\seriesVolumeTitle
 \end{minipage}
-\vspace{8.5mm}
-\begin{center}\includegraphics[scale=0.05]{../../i-logo-artecat.png}\end{center}
+\vspace{0.5mm}
+\begin{center}\includegraphics[scale=0.05]{../i-logo-artecat.png}\end{center}
 \begin{center}Artecat\end{center}
 \vspace{-6.5mm}
-\begin{center}\seriesTomeEditionYearFirstPublished\end{center}
+\begin{center}\seriesVolumeEditionYearFirstPrintedDisplay\end{center}
 \newpage}
 
 %••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
@@ -152,19 +247,19 @@
 \newcommand{\seriesSecondTitlePageReverse}{
 \thispagestyle{empty}
 \mbox{ }\par
-\vspace{113.3mm}\par
+\vspace{101.4mm}\par
 \small
 \noindent
-Copyright \copyright\ \seriesTomeEditionYearsCopyright\hspace{0.15mm} \seriesAuthor\newline
+Copyright © \seriesVolumeYearsCopyright\hspace{0.15mm} \seriesAuthor\newline
 \en{All rights reserved}\de{Alle Rechte Vorbehalten}.\newline\par
 \vspace{-3mm}\noindent
-\en{First printing}\de{Erstdruck}: \seriesTomeEditionYearFirstPublished\newline\par
+\en{First printing}\de{Erstdruck}: \seriesVolumeEditionYearFirstPrintedDisplay\newline\par
 \vspace{-3mm}\noindent
-ISBN \seriesTomeEditionISBN\newline\par
+ISBN \seriesVolumeEditionISBN\newline\par
 \vspace{-3mm}\noindent
 \textcolor{seriesGray}{exactphilosophy.net \en{series}\de{reihe} $\cdot$
-  \en{tome}\de{band} \seriesTomeNo\ $\cdot$
-  \en{edition}\de{ausgabe} \seriesTomeEditionNo}\newline\par
+  \en{volume}\de{band} \seriesVolumeNo\ $\cdot$
+  \en{edition}\de{ausgabe} \seriesVolumeEditionNo}\newline\par
 \vspace{-3mm}\noindent
 Artecat Alain Stalder, Adliswil, \en{Switzerland}\de{Schweiz}\newline\par
 \vspace{-3mm}\noindent
@@ -176,11 +271,13 @@ artecat.ch\par
 % Table of contents
 %••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
 
-% TODO Seems that only the first page of the toc is without page number...
-\newcommand{\seriesTableOfContents}{
+\newcommand{\seriesTableOfContents}{%
+\begingroup
+\pagestyle{empty}%
+\fancypagestyle{plain}{\fancyhf{}}%
 \tableofcontents
-\thispagestyle{empty}
-\newpage}
+\newpage
+\endgroup}
 
 %••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
 % Empty page
@@ -188,7 +285,7 @@ artecat.ch\par
 
 \newcommand{\seriesEmptyPage}{
 \thispagestyle{empty}
-\mbox{ }
+\mbox{\ }
 \newpage}
 
 %••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
@@ -196,21 +293,22 @@ artecat.ch\par
 %••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
 
 \newcommand{\seriesFinalPageArtecatLogo}{
-\newpage
+% no \newpage in here because of volume 1 with xphi core as appendix
 \thispagestyle{empty}
-\begin{center}\includegraphics[scale=0.05]{../../i-logo-artecat.png}\end{center}}
+\begin{center}\includegraphics[scale=0.05]{../i-logo-artecat.png}\end{center}}%
 
 %••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
 % Back cover (for digital versions only)
 %••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
 
 \newcommand{\seriesBackCover}{
+\ifseriesRelease\else
 \newpage
 \thispagestyle{empty}
 \mbox{\ }
-\thispagestyle{empty}
-\en{\includepdf{\txex-en-back.png}}%
-\de{\includepdf{\txex-de-back.png}}}
+\en{\includepdf{en-omega.png}}%
+\de{\includepdf{de-omega.png}}
+\fi}
 
 %••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
 % About this exactphilosophy.net series
@@ -221,7 +319,7 @@ artecat.ch\par
 
 \en{In this \textcolor{seriesGray}{exactphilosophy.net series} of pocket books,
 I hope to convey some fascinating novel ideas and findings,
-roughly one topic per tome,
+roughly one topic per volume,
 both in very simple words and beautifully presented with color illustrations.}%
 \de{In dieser \textcolor{seriesGray}{exactphilosophy.net reihe} von kleinen Taschenbüchern,
 hoffe ich, faszinierende neuartige Ideen und Funde zu vermitteln,
@@ -235,8 +333,8 @@ here I try to keep things as simple as possible to carve out each idea.}%
 die eher darauf fokussiert, fundamentale Fragen zu erforschen,
 versuche ich hier, die Dinge so einfach wie möglich zu halten, um jede Idee einzeln herauszukristallisieren.}
 
-\en{Feel free to start with any tome,
-while the first tome presents sort of an overarching idea,
+\en{Feel free to start with any volume,
+while the first one presents sort of an overarching idea,
 which may or may not be how it “really” is;
 I am not sure, but remain curious.}%
 \de{Fühlt euch frei, mit irgendeinem Band zu beginnen,
@@ -244,7 +342,7 @@ wobei der erste Band sowas wie eine übergreifende Idee präsentiert,
 welche sein könnte, wie es “wirklich” ist, oder auch nicht;
 ich bin mir da nicht sicher, bleibe aber neugierig.}
 
-\en{All tomes are available for free on my website in digital form already while writing
+\en{All volumes are freely available on my website in digital form already while writing
 and once finished usually also as printed pocket books from your favorite bookstores.}%
 \de{Alle Bände sind auf meiner Website bereits während dem Schreiben gratis in digitaler Form erhältlich
 und wenn fertig normalerweise auch als gedruckte Taschenbüchlein über die Buchhändler eurer Wahl.}

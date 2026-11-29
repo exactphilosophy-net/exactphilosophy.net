@@ -1,0 +1,162 @@
+% !TEX TS-program = lualatex
+
+% TODO before publishing: ISBNs correct?
+\newcommand{\seriesVolumeNo}{1}
+\newcommand{\seriesVolumeEditionNo}{1}
+
+% Title as text
+\newcommand{\seriesVolumeTitleText}{%
+\en{Space Time Elements}%
+\de{Raum Zeit Elemente}}
+
+% Set PDF title and author
+\seriesVolumeEditionPdfTitleHypersetup
+
+% Title in color as used on title pages
+\newcommand{\seriesVolumeTitle}{%
+\begin{center}{\huge
+\en{\seriesWhite{S\hspace{0.04em}p\hspace{0.04em}a\hspace{0.03em}c\hspace{0.05em}e}\hspace{-0.02em}
+\seriesRed{T\hspace{0.015em}i\hspace{0.015em}m\hspace{0.015em}e}\hspace{0.02em}
+\seriesBlack{E\hspace{0.01em}l\hspace{0.01em}e\hspace{0.01em}m\hspace{0.01em}e\hspace{0.01em}n\hspace{0.01em}t\hspace{0.01em}s}}%
+\de{\seriesWhite{R\hspace{0.03em}a\hspace{0.03em}u\hspace{0.03em}m}\hspace{0.03em}
+\seriesRed{Z\hspace{0.01em}e\hspace{0.01em}i\hspace{0.01em}t}\hspace{0.04em}
+\seriesBlack{E\hspace{0.005em}l\hspace{0.005em}e\hspace{0.005em}m\hspace{0.005em}e\hspace{0.005em}n\hspace{0.005em}t\hspace{0.005em}e}}}
+\end{center}}
+
+% Copyright from the year a first snapshot of the first edition was online until now
+% (is tied to the volume, not the edition, continuous revisions/additions)
+\newcommand{\seriesVolumeYearsCopyright}{2025-\en{now}\de{jetzt}}
+
+% TODO set fixed year once publishing in print
+% Year the current edition was published in print as paperback
+% (is tied to the edition, not the volume, different ISBNs)
+\newcommand{\seriesVolumeEditionYearFirstPrinted}{\the\year}
+
+\seriesFrontCover
+
+\seriesFirstTitlePage
+\seriesFirstTitlePageReverse
+\seriesSecondTitlePage
+\seriesSecondTitlePageReverse
+\seriesTableOfContents
+
+%\seriesEmptyPage
+\seriesAboutSection
+
+%••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
+\chapter{\en{Past}\de{Vergangenheit}}
+%••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
+
+\en{…}%
+\de{…}
+
+%••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
+\chapter{\en{Present}\de{Gegenwart}}
+%••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
+
+\en{…}%
+\de{…}
+
+%••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
+\chapter{\en{Future}\de{Zukunft}}
+%••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
+
+\en{…}%
+\de{…}
+
+
+%••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
+\chapter*{\en{Appendix}\de{Anhang}:\newline{exactphilosophy.net}}%
+\addcontentsline{toc}{chapter}{\en{Appendix}\de{Anhang}: exactphilosophy.net}
+%••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
+
+\en{This appendix reproduces the core content of my website
+\href{https://www.exactphilosophy.net/}{\color{seriesXphi}{exactphilosophy.net}}
+at the time of writing.}%
+\de{Dieser Anhang gibt den Kerninhalt meiner Website
+\href{https://www.exactphilosophy.net/}{\color{seriesXphi}{exactphilosophy.net}}
+zur Zeit des Schreibens wieder.}
+
+\en{The style is very minimalist,
+both from a scientific and an artistic perspective,
+in the hope to come close to nature.}%
+\de{Der Stil ist sehr minimalistisch,
+sowohl aus wissenschaftlicher wie auch aus künstlerischer Perspektive,
+in der Hoffnung,
+der Natur nahe zu kommen.}
+
+\en{It is the fruit of countless hours since at least 2005.}%
+\de{Der englische Text ist die Frucht ungezählter Stunden seit mindestens 2005.
+Die deutsche Übersetzung,
+die im Wesentlichen im Juli 2023 innerhalb weniger Tage entstand,
+ist auch schön,
+wird aber wohl nie ganz so schön sein können,
+auch wenn sie ganz eigene schöne Eigenschaften hat.}
+
+%••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
+% Include web pages
+%••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
+
+\newcommand{\toctypewelcome}{section}
+\newcommand{\toctitlewelcome}{\en{Welcome}\de{Willkommen}}
+
+\newcommand{\toctypeway}{section}
+\newcommand{\toctitleway}{\en{way}\de{weg}}
+\newcommand{\toctypespacetime}{subsection}
+\newcommand{\toctitlespacetime}{\en{space and time}\de{raum und zeit}}
+\newcommand{\toctypemetamorphosis}{subsection}
+\newcommand{\toctitlemetamorphosis}{\en{metamorphosis}\de{metamorphose}}
+\newcommand{\toctypegreek}{subsection}
+\newcommand{\toctitlegreek}{\en{greek philosophy}\de{griechische philosophie}}
+\newcommand{\toctypeiching}{subsection}
+\newcommand{\toctitleiching}{\en{i ching}\de{i ging}}
+\newcommand{\toctypeorigins}{subsection}
+\newcommand{\toctitleorigins}{\en{origins}\de{ursprünge}}
+
+\newcommand{\toctypeevolutions}{section}
+\newcommand{\toctitleevolutions}{\en{evolutions}\de{evolutionen}}
+\newcommand{\toctypefeelings}{subsection}
+\newcommand{\toctitlefeelings}{\en{mixed feelings}\de{gemischte gefühle}}
+\newcommand{\toctypestarsigns}{subsection}
+\newcommand{\toctitlestarsigns}{\en{star signs}\de{sternzeichen}}
+\newcommand{\toctypeartemis}{subsection}
+\newcommand{\toctitleartemis}{\en{artemis}\de{artemis}}
+
+\newcommand{\toctypesynthesis}{section}
+\newcommand{\toctitlesynthesis}{\en{synthesis}\de{synthese}}
+\newcommand{\toctypemeasurement}{subsection}
+\newcommand{\toctitlemeasurement}{\en{measurement}\de{messung}}
+\newcommand{\toctypepsyche}{subsection}
+\newcommand{\toctitlepsyche}{\en{psyche}\de{psyche}}
+\newcommand{\toctypedreams}{subsection}
+\newcommand{\toctitledreams}{\en{dreams}\de{träume}}
+
+\newcommand{\toctypereferences}{section}
+\newcommand{\toctitlereferences}{\en{References}\de{Referenzen}}
+
+\newcommand{\toctypeseries}{section}
+\newcommand{\toctitleseries}{\en{Series}\de{Reihe}}
+
+\newcommand{\toctypelinks}{section}
+\newcommand{\toctitlelinks}{\en{Links}\de{Links}}
+
+\input{web-inc.tex}
+
+\seriesFinalPageArtecatLogo
+% no empty pages at the end needed; ingramspark adds
+% 2 or 3 pages to make even plus printer's page with bar code;
+% just add also 2 or 3 pages when getting the cover template.
+
+\seriesBackCover
+
+\begin{luacode*}
+  for id, f in font.each() do
+    if (f.filename or "") == "" and f.type ~= "virtual" then
+      texio.write_nl("term and log",
+        string.format("FONT %d: name=%s fullname=%s format=%s embedding=%s",
+          id, tostring(f.name), tostring(f.fullname),
+          tostring(f.format), tostring(f.embedding)))
+    end
+  end
+\end{luacode*}
+

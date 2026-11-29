@@ -1,87 +1,105 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-WEB_VALIDATOR_SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
-
+# compares file sizes between local and published files
 function webValidator_validateFileSizes {
-  local SOURCE_DIR="$1"
-  local TARGET_DOMAIN="$2"
+  local sourceDir="$1"
+  local targetDomain="$2"
   shift 2
   echo -n "validate sizes "
   SECONDS=0
-  local ERRORS=""
+  local errors=()
 
-  for FILE in $(cd "$SOURCE_DIR" && find -L * -type f); do
-    #echo "$FILE"
-    if [[ "$FILE" == *".DS_Store" || "$FILE" == *$'Icon\r' ]]; then
+  local -a files
+  mapfile -t files < <(cd "$sourceDir" && find -L -- * -type f)
+  local file
+  for file in "${files[@]}"; do
+    #echo "$file"
+    if [[ "$file" == *".DS_Store" || "$file" == *$'Icon\r' ]]; then
       continue
     fi
-    local SKIP=0
-    for SKIP_DIR in "$@"; do
-      if [[ "$FILE" == "$SKIP_DIR/"* ]]; then
+    local skip=0
+    local skipDir
+    for skipDir in "$@"; do
+      if [[ "$file" == "$skipDir/"* ]]; then
         #echo -n "!"
-        SKIP=1
+        skip=1
         break
       fi
     done
-    if [ $SKIP -eq 1 ]; then
+    if [ $skip -eq 1 ]; then
       continue
     fi
 
-    local OUT="="
-    local TMPFILE="/tmp/headers-$TARGET_DOMAIN"
-    rm -f "$TMPFILE"
+    local out="="
     # only get headers for status and content-length, not body
-    curl --silent --head --location "https://$TARGET_DOMAIN/$FILE" 2>&1 | tr -d '\015' >"$TMPFILE"
-    local STATUS=$(awk '/^HTTP\/2/{print $2}' "$TMPFILE")
-    local INFO=
-    if [ "$STATUS" != "200" ]; then
+    local headers; headers=$(curl --silent --head --location "https://$targetDomain/$file" 2>&1 | tr -d '\r')
+    local status; status=$(awk '/^HTTP\/2/{print $2}' <<<"$headers")
+    local info=
+    if [ "$status" != "200" ]; then
       # file missing online or could not download
-      OUT="-"
-      INFO="HTTP status: $STATUS"
+      out="-"
+      info="HTTP status: $status"
     else
       # file online, compare sizes - rsync should normally have ensured that files are identical
       # (use real file in desktop folder not symlink, -L fails if target file is updated)
-      # (downlading and then comparing with "cmp" or "md5" was about 5x slower for xphi, 5 vs 1 min)
+      # (downloading and then comparing with "cmp" or "md5" was about 5x slower for xphi, 5 vs 1 min)
       # (calculating md5 by nginx on pi zero would also be slow, already 3 sec for 70 MB file file)
-      local SIZE_LOCAL=$(stat -f%z "$SOURCE_DIR/$FILE")
-      local SIZE_REMOTE=$(awk '/^content-length:/{print $2}' "$TMPFILE")
-      if [ "$SIZE_LOCAL" != "$SIZE_REMOTE" ]; then
+      local sizeLocal; sizeLocal=$(stat -f%z "$sourceDir/$file")
+      local sizeRemote; sizeRemote=$(awk '/^content-length:/{print $2}' <<<"$headers")
+      if [ "$sizeLocal" != "$sizeRemote" ]; then
         # file different online
-        OUT="≠"
-        INFO="size: local $SIZE_LOCAL <=> $SIZE_REMOTE remote"
+        out="≠"
+        info="size: local $sizeLocal <=> $sizeRemote remote"
       fi
     fi
-    echo -n "$OUT"
-    if [ "$OUT" != "=" ]; then
-      ERRORS="$ERRORS\n$OUT $FILE ($INFO)"
+    echo -n "$out"
+    if [ "$out" != "=" ]; then
+      errors+=("$out $file ($info)")
     fi
   done
 
-  if [ "$ERRORS" != "" ]; then
-    echo -e "$ERRORS"
+  if (( ${#errors[@]} )); then
+    echo
+    printf '%s\n' "${errors[@]}" # loops over errors
     echo
     exit 1
   fi
   echo " $SECONDS sec"
 }
 
-# this is purely local, hence could be done before publishing,
-# but got used to do it this way with "publish validate" and
-# publishing with rsync is usually very fast if small changes
+# validates html files locally using the Java "Nu Html Checker" (vnu),
+# the engine behind the W3C validator, required here to be installed
+# as "vnu" binary e.g. via homebrew
 function webValidator_validateHtmlFiles {
-  local SOURCE_DIR="$1"
-  local HTML_FILES_TO_VALIDATE_EXPR="$2"
-  # validate html
-  echo -n "validate html ."
-  SECONDS=0
-  local HTML_FILES_TO_VALIDATE=$(cd "$SOURCE_DIR" && eval $HTML_FILES_TO_VALIDATE_EXPR)
-  #echo "HTML_FILES_TO_VALIDATE ---$HTML_FILES_TO_VALIDATE---"
-  local RESULT=$(cd "$SOURCE_DIR" && java -jar "$WEB_VALIDATOR_SCRIPT_DIR/vnu/vnu.jar" --html --stdout $HTML_FILES_TO_VALIDATE || true)
-  if [ "$RESULT" != "" ]; then
-    echo -e "\n$RESULT\n"
+  local sourceDir="$1"
+  local htmlFilesToValidateExpr="$2"
+  local out="${3:-/dev/stdout}"
+
+  local validateFailed="validate html failed:"
+  if ! command -v vnu >/dev/null; then
+    echo "$validateFailed vnu not installed"
     exit 1
-  fi  
-  local N=$(wc -w <<< "$HTML_FILES_TO_VALIDATE")
-  echo -n "$(head -c $N < /dev/zero | tr '\0' '*')"
-  echo " $SECONDS sec"
+  fi
+
+  local -a htmlFilesToValidate
+  mapfile -t htmlFilesToValidate < <(cd "$sourceDir" && eval "$htmlFilesToValidateExpr")
+  #echo "htmlFilesToValidate ---${htmlFilesToValidate[*]}---" >>"$out"
+  local nFiles=${#htmlFilesToValidate[@]}
+  if [ "$nFiles" -eq 0 ]; then
+    echo "$validateFailed no files to validate"
+    exit 1
+  fi
+
+  SECONDS=0
+  echo -n "validate html ." >>"$out"
+  local result
+  result=$(cd "$sourceDir" && (vnu --html --stdout "${htmlFilesToValidate[@]}" || true))
+  if [ "$result" != "" ]; then
+    echo >>"$out"
+    echo "$validateFailed"
+    printf '%s\n\n' "$result"
+    exit 1
+  fi
+  local stars; stars=$(head -c "$nFiles" < /dev/zero | tr '\0' '*')
+  echo "$stars $SECONDS sec" >>"$out"
 }

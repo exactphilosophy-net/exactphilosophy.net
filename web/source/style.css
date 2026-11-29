@@ -10,9 +10,10 @@ td.contents {width:367px}
 td.main {width:100%}
 img.white {display:block}
 rect, circle, rect.title:hover {opacity:0}
-rect:hover, circle:hover {fill:turquoise; opacity:0.1}
+rect:hover, a:focus rect, circle:hover, a:focus circle {fill:turquoise; opacity:0.1}
 svg {display:block}
-svg.artemis rect:hover {fill:#80ff80}
+svg[class^="artemis-"] rect:hover, svg[class^="artemis-"] a:focus rect {fill:#80ff80}
+svg[class^="series-"] rect:hover, svg[class^="series-"] a:focus rect {fill:#80ffff}
 @media screen and (max-width: 891px) {
   svg.contents-en, svg.contents-de {display:none}
   td.contents-text {display:none}
@@ -28,7 +29,7 @@ svg.artemis rect:hover {fill:#80ff80}
 
 body {
   color: #007c63;
-  font-family: 'CMU Sans Serif';
+  font-family: 'Computer Modern Graded G19 Sans 10', sans-serif;
   font-size: 15pt;
   text-shadow: 0.2px 0.2px 0.2px;
 }
@@ -133,26 +134,20 @@ li.diamond {list-style-type: "◇"}
 li.yinyang {list-style-type: "☯"}
 
 @font-face {
-    font-family: 'CMU Sans Serif';
+    font-family: 'Computer Modern Graded G19 Sans 10';
     font-weight: normal;
     font-style: normal;
-    src: url('cmunss.woff2') format('woff2');
+    src: url('ComputerModernGradedG19Sans10Regular.woff2') format('woff2');
 }
 @font-face {
-    font-family: 'CMU Sans Serif';
+    font-family: 'Computer Modern Graded G19 Sans 10';
     font-weight: bold;
     font-style: normal;
-    src: url('cmunsx.woff2') format('woff2');
+    src: url('ComputerModernGradedG19Sans10Bold.woff2') format('woff2');
 }
 @font-face {
-    font-family: 'CMU Sans Serif';
+    font-family: 'Computer Modern Graded G19 Sans 10';
     font-weight: normal;
     font-style: italic;
-    src: url('cmunsi.woff2') format('woff2');
-}
-@font-face {
-    font-family: 'CMU Sans Serif';
-    font-weight: bold;
-    font-style: italic;
-    src: url('cmunso.woff2') format('woff2');
+    src: url('ComputerModernGradedG19Sans10Slanted.woff2') format('woff2');
 }

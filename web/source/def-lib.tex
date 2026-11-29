@@ -1,36 +1,10 @@
-\usepackage{iftex}
-\ifpdftex
-  \input{\sourcepath/def-stronger.tex}
-  \newcommand{\coretextwidth}{85.5mm}
-\fi
-
-% experimental, not used to produce the live website...
-\ifluatex
-  % about same heaviness in pdfs when rasterized in photoshop,
-  % but since, unlike the metafont mechanisms I use, fake bold, "bleeds" in all directions,
-  % seems heavier at least in core web page images
-  \newcommand{\fontbleed}{0.8}
-  % paragraphs wider and font looks larger, tried to fix, but then other things change a bit,
-  % especially for section headings would have to change back, are now more narrow...
-  \newcommand{\fontscale}{0.985}
-  \newcommand{\coretextwidth}{85.2mm}
-  \usepackage{fontspec}
-  % microtype does maybe help and not help, maybe if would allow wider spaces...
-  \usepackage{microtype}
-  \setsansfont{Latin Modern Sans}[Scale=\fontscale, FakeBold=\fontbleed]
-  \setmonofont{Latin Modern Mono}[Scale=\fontscale, FakeBold=\fontbleed]
-  % this would be for "new computer modern" (but has many limitations so far)
-  %\usepackage[default]{fontsetup}
-  %\renewcommand{\familydefault}{\sfdefault}
-\fi
+\newcommand{\en}[1]{\iflanguage{english}{#1}{}}
+\newcommand{\de}[1]{\iflanguage{ngerman}{#1}{}}
+\newcommand{\fr}[1]{\iflanguage{french}{#1}{}}
 
 \renewcommand{\familydefault}{\sfdefault}
 
 \setcounter{secnumdepth}{-1}
-
-\newcommand{\en}[1]{\iflanguage{english}{#1}{}}
-\newcommand{\de}[1]{\iflanguage{ngerman}{#1}{}}
-\newcommand{\fr}[1]{\iflanguage{french}{#1}{}}
 
 % a bit less than ~255/256
 \definecolor{almostwhite}{gray}{0.996}
@@ -56,12 +30,13 @@
 \definecolor{saffronback}{rgb}{1.000,0.878,0.627}
 \definecolor{saffronfront}{rgb}{0.376,0.125,0.000}
 
-\DeclareRobustCommand{\cometartemisscale}[1]{\includegraphics[scale=#1]{\sourcepath/i-comet.jpg}\hspace{-0.028453em} artemis}
+\newcommand{\cometartemisscale}[1]{\includegraphics[scale=#1]{\web/source/i-comet.jpg}\hspace{-0.028453em} artemis}
 \newcommand\cometartemis{\cometartemisscale{0.018}}
 \newcommand\cometartemissection{\cometartemisscale{0.0225}}
 
-\DeclareRobustCommand{\moebius}[1]{\includegraphics[scale=#1]{\sourcepath/i-moebius.jpg}}
-\newcommand{\yinyang}{\includegraphics[scale=0.135]{\sourcepath/i-yinyang.jpg}}
+\newcommand{\moebius}[1]{\includegraphics[scale=#1]{\web/source/i-moebius.jpg}}
+\newcommand{\patafont}[1]{\includegraphics[scale=#1]{\web/source/i-patafont.png}}
+\newcommand{\yinyang}{\includegraphics[scale=0.135]{\web/source/i-yinyang.jpg}}
 
 \newcommand{\rarr}{\,$\rightarrow$\,}
 \newcommand{\lrarr}{\,$\leftrightarrow$\,}
@@ -133,22 +108,47 @@
 \newcommand{\trilake}{\trigram{3.5}{5.5}{5.5}}
 
 % i ching hexagrams
-% 1+2 trigrams, 3 rest of line (see e.g. dreams.tex)
-\DeclareRobustCommand{\hexagram}[3]{\raisebox{-3pt}{$\overset{\text{${#1}$}}{#2}$\,}#3\vspace{3pt}}
+% 1+2 trigrams, 3 rest of line
+% the short form would require amsmath for \overset, which is currently not included
+%\newcommand{\hexagram}[3]{\raisebox{-3pt}{$\overset{\text{${#1}$}}{#2}$\,}#3\vspace{3pt}}
+\makeatletter
+\newcommand{\hexagram}[3]%
+{\raisebox{-3pt}{$\mathop{\kern\z@ #2}\limits^{\hbox{\fontsize{\sf@size}{\sf@size}\selectfont$#1$}}$\,}#3\vspace{3pt}}
+\makeatother
 
-% white-red-black etc.
-\DeclareRobustCommand{\outline}[1]{\contour{black}{{\color{white}#1}}}
-\DeclareRobustCommand{\white}[1]{\outline{\textbf{#1}}}
-\DeclareRobustCommand{\red}[1]{{\color{darkred}\textbf{#1}}}
-\DeclareRobustCommand{\black}[1]{\textbf{#1}}
-\DeclareRobustCommand{\yellow}[1]{{\color{darkyellow}\textbf{#1}}}
-\DeclareRobustCommand{\green}[1]{{\color{darkgreen}\textbf{#1}}}
-\DeclareRobustCommand{\violet}[1]{{\color{darkviolet}\textbf{#1}}}
-\DeclareRobustCommand{\indigoblue}[1]{{\color{indigoblue}\textbf{#1}}}
-\DeclareRobustCommand{\indigo}[1]{{\color{indigo}\textbf{#1}}}
+% white-red-black etc., empty hspace allows lualatex to hyphenate eg. "white-red-black"...
+% robust command needed with contour in section headings etc.
+\DeclareRobustCommand{\outline}[1]{{\hspace{0pt}%
+\BeginAccSupp{method=pdfstringdef,ActualText={#1}}%
+\contour{black}{{\color{white}#1}}%
+\EndAccSupp{}}}
+\newcommand{\white}[1]{\outline{\textbf{#1}}}
+\newcommand{\red}[1]{{\hspace{0pt}\color{darkred}\textbf{#1}}}
+\newcommand{\black}[1]{{\hspace{0pt}\textbf{#1}}}
+\newcommand{\yellow}[1]{{{\hspace{0pt}\color{darkyellow}\textbf{#1}}}}
+\newcommand{\green}[1]{{{\hspace{0pt}\color{darkgreen}\textbf{#1}}}}
+\newcommand{\violet}[1]{{{\hspace{0pt}\color{darkviolet}\textbf{#1}}}}
+\newcommand{\indigoblue}[1]{{{\hspace{0pt}\color{indigoblue}\textbf{#1}}}}
+\newcommand{\indigo}[1]{{{\hspace{0pt}\color{indigo}\textbf{#1}}}}
+
+% for text in pdf bookmarks
+\makeatletter
+\pdfstringdefDisableCommands{%
+  \def\,{ }
+  \let\outline\@firstofone
+  \let\white\@firstofone
+  \let\red\@firstofone
+  \let\black\@firstofone
+  \let\yellow\@firstofone
+  \let\green\@firstofone
+  \let\violet\@firstofone
+  \let\indigoblue\@firstofone
+  \let\indigo\@firstofone}
+\makeatother
 
 % ELEMENTAL
 \newcommand{\ELEMENTAL}{%
+\BeginAccSupp{ActualText=ELEMENTAL}%
 \colorlet{contour}{.}\textbf{\color{white}%
 \raisebox{+0.001em}{\contour{contour}{E}}%
 \raisebox{+0.015em}{\contour{contour}{L}}%
@@ -159,7 +159,21 @@
 \raisebox{-0.020em}{\contour{contour}{T}}%
 \raisebox{-0.002em}{\contour{contour}{A}}%
 \raisebox{+0.006em}{\contour{contour}{L}}%
-}}
+}\EndAccSupp{}}
+
+% series volume environment
+\newenvironment{seriesvolume}[1]
+{\noindent
+\begin{minipage}[t]{36mm}%
+{\tiny\mbox{}}\newline
+\en{\includegraphics[scale=0.14]{i-cover-#1-en.jpg}}%
+\de{\includegraphics[scale=0.14]{i-cover-#1-de.jpg}}
+\end{minipage}%
+\hspace{1.6mm}%
+\begin{minipage}[t]{47.5mm}%
+\vspace{-1.25mm}
+{\tiny\mbox{}}\newline}
+{\end{minipage}}
 
 % series progress bar
 \newcommand{\seriesprogress}[1]{\progressbar[filledcolor=series,emptycolor=white,roundnessr=0,ticksheight=0,tickswidth=0]{#1}}

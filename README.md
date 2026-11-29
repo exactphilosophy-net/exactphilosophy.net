@@ -33,3 +33,25 @@ I may publish an <span style="color:gray">exactphilosophy.net series</span>
 of pocket books in the future, most likely immediately based on LuaLaTeX
 with the font Alte Haas Grotesk, but that would only marginally influence
 the website, and I still hope to do some research, never say never.
+
+### update 2026-11-29
+
+This year I switched to LuaLaTeX via the LaTeX package
+[cmgraded](https://ctan.org/pkg/cmgraded) that I wrote
+myself and which essentially preserves the quality of the fonts.
+I even wrote an article about this for TUGboat:
+
+- Alain Stalder. [_A cmgraded Odyssey_](https://tug.org/TUGboat/tb47-3/tb147stalder-cmgraded.pdf).
+  TUGboat, Volume 147 (2026), No. 3.
+
+In early October I seemingly recovered my core idea in close to its
+original form and now things seem to be gently growing again:
+it looks like the series would grow now, and already a bit before
+that ELEMENTAL started to seemingly grow gently for good now.
+
+Updated omissions:
+
+- `art/perma/web*.zip`
+- `series/series/v{<vol>}/{en|de}-isbn.txt`
+- `source/noindex/books/{xphi|ste}*.pdf`
+- `source/noindex/odyssey/{<venue>}{.html|/}`

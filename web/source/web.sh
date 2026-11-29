@@ -1,165 +1,194 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-# needs LaTeX, Java (for html validation) and (via Homebrew) GraphicsMagick, qpdf
+# needs TeX Live, GraphicsMagick, Ghostscript, vnu
+# (macOS: MacTeX comes with Ghostscript, rest e.g. via Homebrew)
 
 function main {
   protect
   setup
-  if [ $# -eq 0 ]; then ARGS="web"; else ARGS=$*; fi
-  for ARG in $ARGS; do
-    if [ "$ARG" == "lua" ]; then lua
-    elif [ "$ARG" == "web" ]; then web
-    elif [ "$ARG" == "pdfs" ]; then pdfs
-    elif [ "$ARG" == "imgs" ]; then imgs
-    elif [ "$ARG" == "publish" ]; then publish
-    elif [ "$ARG" == "validate" ]; then validate
-    elif [ "${ARG##*.}" == "img" ]; then img "${ARG%.*}" ""
-    elif [ "${ARG##*/}" == "" ]; then imgOneLangOrAll "${ARG%/}";
-    elif [ "$ARG" == "pocket" ]; then pocket
-    elif [ "$ARG" == "odyssey" ]; then odyssey
-    elif [ "$ARG" == "t1e1s" ]; then t1e1s
-    elif [ "$ARG" == "debug" ]; then set -x
-    else
-      printf "unknown target '$ARG'\n$(tput bold)usage: $(basename "$0") [lua|web|pdfs|imgs|publish|validate|*.img|*/|pocket|odyssey|t1e1s]*$(tput sgr 0)\n" >&2
+  [ $# -gt 0 ] || set -- web
+  local targets="web|pdfs|imgs|publish|validate|*.img|*/|odyssey|series|texlog|fontlist|debug"
+  local arg
+  for arg in "$@"; do
+    if [[ "$arg" != @($targets) ]]; then
+      printf "unknown target '%s'\n$(tput bold)usage: ${0##*/} [%s]*$(tput sgr 0)\n" "$arg" "$targets" >&2
       exit 1
     fi
+  done
+  for arg in "$@"; do
+    case "$arg" in
+      web) web;; pdfs) pdfs;; imgs) imgs;;
+      publish) publish;; validate) validate;;
+      *.img) img "${arg%.*}" "";;
+      */) imgOneLangOrAll "${arg%/}";;
+      odyssey) odyssey;;
+      series) series;;
+      texlog) initTexLog;; fontlist) fontlist;;
+      debug) set -x;;
+    esac
   done
   success
 }
 
 function protect {
   # set -x / +x to debug a section
-  set -e -u
-  trap 'dofail $? $LINENO' EXIT
+  set -e -u -E
+  shopt -s nullglob
+  trap 'ERRLINE=$LINENO' ERR
+  trap 'dofail $? "${ERRLINE:-$LINENO}"' EXIT
 }
 
 function dofail {
-  local RC="$1"
-  local LINE="$2"
-  echo "$(tput bold)$(basename "$0") failed$(tput sgr 0) $(tput setaf 7)(rc $RC around line $LINE)$(tput sgr0)" >&2
+  local rc="$1"
+  local line="$2"
+  echo "$(tput bold)${0##*/} failed$(tput sgr 0) $(tput setaf 7)(rc $rc around line $line, ${gWebTmp:--})$(tput sgr 0)" >&2
 }
 
 function setup {
   cd "${0%/*}/.."
-  
-  TEX="pdflatex"
+  gWebTmp="$(mktemp -d /tmp/web.XXXXXXXXXX)"
 
-  WEBDIR=$(pwd)
-  WEBS=""
-  WEBS="$WEBS welcome:index-de"
-  WEBS="$WEBS way:weg"
-  WEBS="$WEBS  spacetime:raumzeit"
-  WEBS="$WEBS  metamorphosis:metamorphose"
-  WEBS="$WEBS  greek:griechisch"
-  WEBS="$WEBS  iching:iging"
-  WEBS="$WEBS  origins:urspruenge"
-  WEBS="$WEBS evolutions:evolutionen"
-  WEBS="$WEBS  feelings:gefuehle"
-  WEBS="$WEBS  starsigns:sternzeichen"
-  WEBS="$WEBS  artemis:artemis-de"
-  WEBS="$WEBS  noindex:noindex-de"
-  WEBS="$WEBS synthesis:synthese"
-  WEBS="$WEBS  measurement:messung"
-  WEBS="$WEBS  psyche:psyche-de"
-  WEBS="$WEBS  dreams:traeume"
-  WEBS="$WEBS references:referenzen"
-  WEBS="$WEBS series:reihe"
-  WEBS="$WEBS links:links-de"
+  gWebDomain="www.exactphilosophy.net"
+  gWebUrl="https://$gWebDomain/"
+  gWebSink=~/Desktop/sink
 
-  ARTDIR="artemis/texts"
-  ARTS=""
-  ARTS="$ARTS garden/garden"
-  ARTS="$ARTS garden/jardin"
-  ARTS="$ARTS garden/garten"
-  ARTS="$ARTS xphi/what-is-exactphilosophy"
-  ARTS="$ARTS iching/elemental-changes-i-ching"
-  ARTS="$ARTS iching/elementare-wandlungen-i-ging"
-  ARTS="$ARTS star-signs/elementary-star-signs"
-  ARTS="$ARTS star-signs/elementare-sternzeichen"
-  ARTS="$ARTS astro-how/how-astrology-might-really-work"
-  ARTS="$ARTS astro-how/wie-astrologie-wirklich-funktionieren-koennte"
-  ARTS="$ARTS astro-teasers/astro-teasers"
-  ARTS="$ARTS cognition/sources-of-cognition"
-  ARTS="$ARTS cognition/quellen-der-erkenntnis"
-  ARTS="$ARTS elements/the-pyramids-and-the-four-elements"
-  ARTS="$ARTS elements/the-roots-of-the-four-elements-in-empedocles-poem-and-similarly-veiled-in-the-hippocratic-oath"
-  ARTS="$ARTS meta/are-dark-matter-and-energy-neutrinos"
-  ARTS="$ARTS meta/life-is-awareness"
-  ARTS="$ARTS paradoxes/paradox-of-love"
-  ARTS="$ARTS paradoxes/paradox-of-measurement"
-  ARTS="$ARTS paradoxes/paradox-of-solar-eclipses"
-  ARTS="$ARTS paradoxes/paradox-of-decoherence"
-  ARTS="$ARTS paradoxes/paradox-of-pi"
-  ARTS="$ARTS caesar-rodney/caesar-rodney-birth-time"
-  ARTS="$ARTS lilith/lilith-premiere-mention"
-  ARTS="$ARTS lilith/lilith-first-mention"
-  ARTS="$ARTS lilith/lilith-erste-erwaehnung"
-  ARTS="$ARTS dada/dada-und-duchamps-fountain"
-  ARTS="$ARTS dada/dada-and-duchamps-fountain"
-  ARTS="$ARTS dada/dada-et-la-fontaine-de-duchamp"
-  ARTS="$ARTS amber/ambers-seen-and-not-heard-prank"
-  ARTS="$ARTS secrets/prague-played-dan-brown-in-the-secret-of-secrets"
-  ARTS="$ARTS artemisia/white-red-black-and-triple-moon-goddess"
-  ARTS="$ARTS artemisia/white-red-black-and-the-green-goddess"
-  ARTS="$ARTS artemisia/sleeping-beauty-dreaming"
-  ARTS="$ARTS artemisia/future"
-  ARTS="$ARTS artemisia/mysteries-of-life"
-  ARTS="$ARTS tesla/teslacard-postcard-action-2010"
-  ARTS="$ARTS tma/mountain-astrologer-ads"
-  ARTS="$ARTS delphi/delphi-for-palm-os"
-  ARTS="$ARTS hood/sherwood-forrest"  
-  ARTS="$ARTS zeitzeugnisse/discoveries-revisited"
-  ARTS="$ARTS zeitzeugnisse/web-archives"
-  ARTS="$ARTS zeitzeugnisse/usenet-odyssey"
-  ARTS="$ARTS zeitzeugnisse/mondfaden"
-  ARTS="$ARTS zeitzeugnisse/timeline"
-  ARTS="$ARTS cargo-cult-astrology/cargo-cult-astrology"
-  ARTS="$ARTS cargo-cult-astrology/cargo-kult-astrologie"
-  ARTS="$ARTS zeitzeugnisse/wei-chi"
-  ARTS="$ARTS zeitzeugnisse/renegades"  
-  ARTS="$ARTS zeitzeugnisse/where-its-at"  
-  ARTS="$ARTS lego/moebius-lego"
-  ARTS="$ARTS art/die-neugierige-statue"
-  ARTS="$ARTS art/elemental-improvisation"
-  ARTS="$ARTS art/visual-art-gallery"
-  ARTS="$ARTS art/way-of-the-fox"
-  
-  SERIESDIR="series/series"
-  SERIES=""
-  SERIES="$SERIES t1/t1e1/t1e1s-en-space-time-elements"
-  SERIES="$SERIES t1/t1e1/t1e1s-de-raum-zeit-elemente"
+  gWebDir=$PWD
+  gWebPairs=(
+    welcome:index-de
+    way:weg
+     spacetime:raumzeit
+     metamorphosis:metamorphose
+     greek:griechisch
+     iching:iging
+     origins:urspruenge
+    evolutions:evolutionen
+     feelings:gefuehle
+     starsigns:sternzeichen
+     artemis:artemis-de
+     noindex:noindex-de
+    synthesis:synthese
+     measurement:messung
+     psyche:psyche-de
+     dreams:traeume
+    references:referenzen
+    patafont:patafont-de
+    series:reihe
+    links:links-de
+  )
+  gWebs=("${gWebPairs[@]%:*}")
+
+  gArtDir="art"
+  gArts=(
+    garden/garden
+    garden/jardin
+    garden/garten
+    xphi/what-is-exactphilosophy
+    iching/elemental-changes-i-ching
+    iching/elementare-wandlungen-i-ging
+    star-signs/elementary-star-signs
+    star-signs/elementare-sternzeichen
+    astro-how/how-astrology-might-really-work
+    astro-how/wie-astrologie-wirklich-funktionieren-koennte
+    astro-teasers/astro-teasers
+    cognition/sources-of-cognition
+    cognition/quellen-der-erkenntnis
+    elements/the-pyramids-and-the-four-elements
+    elements/the-roots-of-the-four-elements-in-empedocles-poem-and-similarly-veiled-in-the-hippocratic-oath
+    meta/are-dark-matter-and-energy-neutrinos
+    meta/life-is-awareness
+    paradoxes/paradox-of-love
+    paradoxes/paradox-of-measurement
+    paradoxes/paradox-of-solar-eclipses
+    paradoxes/paradox-of-decoherence
+    paradoxes/paradox-of-pi
+    caesar-rodney/caesar-rodney-birth-time
+    lilith/lilith-premiere-mention
+    lilith/lilith-first-mention
+    lilith/lilith-erste-erwaehnung
+    dada/dada-und-duchamps-fountain
+    dada/dada-and-duchamps-fountain
+    dada/dada-et-la-fontaine-de-duchamp
+    amber/ambers-seen-and-not-heard-prank
+    secrets/prague-played-dan-brown-in-the-secret-of-secrets
+    artemisia/white-red-black-and-triple-moon-goddess
+    artemisia/white-red-black-and-the-green-goddess
+    artemisia/sleeping-beauty-dreaming
+    artemisia/future
+    artemisia/mysteries-of-life
+    artemisia/inside-sleeping-beauty-dreaming
+    tesla/teslacard-postcard-action-2010
+    tma/mountain-astrologer-ads
+    delphi/delphi-for-palm-os
+    hood/sherwood-forrest
+    zeitzeugnisse/discoveries-revisited
+    zeitzeugnisse/web-archives
+    zeitzeugnisse/usenet-odyssey
+    zeitzeugnisse/mondfaden
+    zeitzeugnisse/timeline
+    cargo-cult-astrology/cargo-cult-astrology
+    cargo-cult-astrology/cargo-kult-astrologie
+    zeitzeugnisse/wei-chi
+    zeitzeugnisse/renegades
+    zeitzeugnisse/where-its-at
+    lego/moebius-lego
+    art/die-neugierige-statue
+    art/elemental-improvisation
+    art/visual-art-gallery
+    art/way-of-the-fox
+  )
+
+  gSeriesDir="series/series"
+  gSeries=(
+    v1e1-snapshot-space-time-elements
+    b1a1-schnappschuss-raum-zeit-elemente
+    #
+    v2e1-snapshot-collective-beings
+    b2a1-schnappschuss-kollektive-wesen
+    #
+    v3e1-snapshot-zodiac-signs-as-metamorphoses-between-elements
+    b3a1-schnappschuss-tierkreiszeichen-als-metamorphosen-zwischen-elementen
+    #
+    v4e1-snapshot-elemental-changes-in-the-i-ching
+    b4a1-schnappschuss-elementare-wandlungen-im-i-ging
+    #
+    v5e1-snapshot-artemis
+    b5a1-schnappschuss-artemis
+    #
+    v6e1-snapshot-sedna-times
+    b6a1-schnappschuss-sedna-zeiten
+    #
+    v7e1-snapshot-as-horoscope-so-below
+    b7a1-schnappschuss-wie-horoskop-so-unten
+    #
+    v8e1-snapshot-astro-research
+    b8a1-schnappschuss-astro-forschung
+    #
+    v9e1-snapshot-usenet-jewels
+    b9a1-schnappschuss-forumsperlen
+    #
+    v10e1-snapshot-letters-to-a-magpie
+    b10a1-schnappschuss-briefe-an-eine-elster
+  )
+
+  gLangs=(en de)
+  gMenus=(contents mobile)
+  gTempExts=(.aux .log .out .synctex.gz ".synctex(busy)" .toc -luamml-mathml.html)
+
+  gTexLog=0
+  gTexLogDir=~/Desktop/texlog
 
   . source/shared/ssh-publisher.sh
   . source/shared/web-validator.sh
 }
 
-function lua {
-  TEX="lualatex"
-}
-
-function webs {
-  for WEBPAIR in $WEBS; do
-    local ARR=(${WEBPAIR//:/ })
-    echo -n "${ARR[0]} "
-  done
-}
-
-function menus {
-  echo "contents mobile"
-}
-
 function isMenu {
-  local MENU="$1"
-  [ "$MENU" == "contents" ] || [ "$MENU" == "mobile" ]
-}
-
-function langs {
-  echo "en de"
+  local menu="$1"
+  [[ " ${gMenus[*]} " == *" $menu "* ]]
 }
 
 function otherLang {
-  local LANG="$1"
-  if [ "$LANG" == "en" ]; then
+  local lang="$1"
+  if [ "$lang" == "en" ]; then
     echo "de"
   else
     echo "en"
@@ -167,25 +196,32 @@ function otherLang {
 }
 
 function isIndex {
-  local WEB="$1"
-  local LANG="$2"
-  [ "$WEB" == "welcome" ] && [ "$LANG" == "en" ]
+  local web="$1"
+  local lang="$2"
+  [ "$web" == "welcome" ] && [ "$lang" == "en" ]
+}
+
+function getSeriesVolume {
+  local filename="$1"
+  local regex="^[a-z]([0-9]+)[a-z].*"
+  [[ "$filename" =~ $regex ]]
+  echo "${BASH_REMATCH[1]}"
 }
 
 function webTarget {
-  local WEB="$1"
-  local LANG="$2"
-  if isIndex "$WEB" "$LANG"; then
+  local web="$1"
+  local lang="$2"
+  if isIndex "$web" "$lang"; then
     echo "index"
     return
   fi
-  for WEBPAIR in $WEBS; do
-    local ARR=(${WEBPAIR//:/ })
-    if [ "$WEB" == "${ARR[0]}" ]; then
-      if [ "$LANG" == "en" ]; then
-        echo "${ARR[0]}"
+  local webPair
+  for webPair in "${gWebPairs[@]}"; do
+    if [ "$web" == "${webPair%:*}" ]; then
+      if [ "$lang" == "en" ]; then
+        echo "${webPair%:*}"
       else
-        echo "${ARR[1]}"
+        echo "${webPair#*:}"
       fi
       return
     fi
@@ -194,131 +230,166 @@ function webTarget {
 }
 
 function itemSub {
-  local ITEM="$1"
-  if isMenu "$ITEM"; then
+  local item="$1"
+  if isMenu "$item"; then
     echo "source"
   else
-    echo "$ITEM"
+    echo "$item"
   fi
 }
 
 function pdfs {
   echo -n "pdfs "
   SECONDS=0
-  for ITEM in $(webs) $(menus); do
-    for LANG in $(langs); do
-      echo -n "."
-      texToPdf "$WEBDIR/$(itemSub "$ITEM")" "$ITEM-$LANG.tex"
+  local item
+  for item in "${gWebs[@]}" "${gMenus[@]}"; do
+    local lang
+    for lang in "${gLangs[@]}"; do
+      texToPdf "$gWebDir/$(itemSub "$item")" "$item-$lang.tex" 1
     done
   done
-  for ART in $ARTS; do
-    local ARR=(${ART//\// })
-    echo -n "."
-    texToPdf "$WEBDIR/$ARTDIR/${ARR[0]}" "${ARR[1]}.tex"
+  local art
+  for art in "${gArts[@]}"; do
+    # (tagged pdf would need 3 very slow runs...)
+    texToPdf "$gWebDir/$gArtDir/${art%/*}" "${art#*/}.tex" 1
   done
   echo " $SECONDS secs"
 }
 
 function texToPdf {
-  local DIR="$1"
-  cd "$DIR"
-  local FILE="$2"
-  local PROG=$(getTexProg "$FILE")
-  #echo "$DIR - $PROG $FILE"
-  $PROG -interaction=batchmode "$FILE" >/dev/null
+  local dir="$1"
+  local file="$2"
+  local nRuns="${3:-1}"
+  local showProgress="${4:-1}"
+
+  cd "$dir"
+  if [ ! -f "$file" ]; then
+    fail "no file '$file'"
+  fi
+  local filename="${file%.*}"
+  local fileExt="${file##*.}"
+  if [ "$fileExt" != "tex" ]; then
+    fail "not a *.tex file '$file'"
+  fi
+  local texProg; texProg=$(getTexProg "$file")
+  #echo "$dir - $texProg $file"
+
+  # remove generated files esp. because of tagged lualatex
+  local ext
+  for ext in "${gTempExts[@]}" ".pdf"; do
+    rm -f "$filename$ext"
+  done
+
+  # build in as many runs as desired
+  if [ "$nRuns" -gt 1 ] && [ "$showProgress" -eq 1 ]; then
+    echo -n "*"
+  fi
+  for _ in $(seq 1 "$nRuns"); do
+    if [ "$showProgress" -eq 1 ]; then
+      echo -n "."
+    fi
+    if [ $gTexLog -eq 0 ]; then
+      $texProg -interaction=batchmode "$file" >/dev/null
+    else
+      $texProg "$file" >"$gTexLogDir/$file.log"
+    fi
+  done
 }
 
 function getTexProg {
-  local FILE="$1"
-  local PROG
-  PROG=$(head -n 1 "$FILE" | grep TS-program | cut -d " " -f 5)
-  if  [ "$PROG" == "" ]; then
-    PROG="$TEX"
+  local file="$1"
+  local texProgLine="% !TEX TS-program = "
+  local prog
+  prog=$(head -n 1 "$file" | grep "$texProgLine" | cut -d " " -f 5)
+  if  [ "$prog" == "" ]; then
+    fail "no '$texProgLine' in '$file'"
   fi
-  echo "$PROG"
+  echo "$prog"
 }
 
 function imgs {
   echo -n "imgs "
   SECONDS=0
-  for ITEM in $(webs) $(menus); do
-    for LANG in $(langs); do
+  local item
+  for item in "${gWebs[@]}" "${gMenus[@]}"; do
+    local lang
+    for lang in "${gLangs[@]}"; do
       echo -n "."
-      img "$ITEM" "$LANG"
+      img "$item" "$lang"
     done
   done
   echo " $SECONDS secs"
 }
 
 function imgOneLangOrAll {
-  local ITEM="$1"
-  if [ "${ITEM:(-3):1}" == "-" ]; then
-    img "$ITEM" ""
+  local item="$1"
+  if [ "${item:(-3):1}" == "-" ]; then
+    img "$item" ""
   else
-    for LANG in $(langs); do
-      img "$ITEM-$LANG" ""
+    local lang
+    for lang in "${gLangs[@]}"; do
+      img "$item-$lang" ""
     done
   fi
 }
 
 function img {
-  local ITEM="$1"
-  local LANG="$2"
-  if [ "$LANG" == "" ]; then
-    local ITEMLANG="$1"
-    ITEM=${ITEMLANG%-*}
-    LANG=${ITEMLANG##*-}
+  local item="$1"
+  local lang="$2"
+  if [ "$lang" == "" ]; then
+    local itemLang="$1"
+    item=${itemLang%-*}
+    lang=${itemLang#*-}
   fi
-  local EXT; EXT=$(getImgExt "$ITEM")
-  local DIR; DIR="$WEBDIR/$(itemSub "$ITEM")"
-  #echo "$DIR/$ITEM-$LANG.$EXT"
+  local ext; ext=$(getImgExt "$item")
+  local dir; dir="$gWebDir/$(itemSub "$item")"
+  #echo "$dir/$item-$lang.$ext"
   # directory exists?
-  if [ ! -d "$DIR" ]; then
-    fail "no directory $DIR"
+  if [ ! -d "$dir" ]; then
+    fail "no directory $dir"
   fi
-  cd "$DIR"
+  cd "$dir"
   # pdf exists?
-  if [ ! -f "$ITEM-$LANG.pdf" ]; then
-    texToPdf "$DIR" "$ITEM-$LANG.tex"
+  if [ ! -f "$item-$lang.pdf" ]; then
+    texToPdf "$dir" "$item-$lang.tex" 1 0
   fi
   # remember old height if contents/mobile
-  if isMenu "$ITEM"; then
-    local OLDHEIGHT
-    if [ -e "$ITEM-$LANG.jpg" ]; then
-      OLDHEIGHT=$(getImageDimension "$ITEM-$LANG.jpg" "%h")
+  if isMenu "$item"; then
+    local oldHeight
+    if [ -e "$item-$lang.jpg" ]; then
+      oldHeight=$(getImageDimension "$item-$lang.jpg" "%h")
     else
-      OLDHEIGHT="(no file)"
+      oldHeight="(no file)"
     fi
   fi
-  # remove image if exists
-  if [ -f "$ITEM-$LANG.$EXT" ]; then
-    rm "$ITEM-$LANG.$EXT"
-  fi
-  pdfToTrimmedImg "$ITEM" "$LANG" "$EXT"
+  # remove image
+  rm -f "$item-$lang.$ext"
+  jpgQuality="50%"
+  pdfToTrimmedImg "$item" "$lang" "$ext" "$jpgQuality"
   # verify that image was created
-  if [ ! -f "$ITEM-$LANG.$EXT" ]; then
-    fail "no resulting $ITEM-$LANG.$EXT"
+  if [ ! -f "$item-$lang.$ext" ]; then
+    fail "no resulting $item-$lang.$ext"
   fi
   # add border if contents/mobile, and notify if height changed
-  if isMenu "$ITEM"; then
-    if [ "$ITEM" == "contents" ]; then
-      addMenuImageBorders "$ITEM" "$LANG" 734 40
-    elif [ "$ITEM" == "mobile" ]; then
-      addMenuImageBorders "$ITEM" "$LANG" 1010 0
+  if isMenu "$item"; then
+    if [ "$item" == "contents" ]; then
+      addMenuImageBorders "$item" "$lang" 734 40 "$jpgQuality"
+    elif [ "$item" == "mobile" ]; then
+      addMenuImageBorders "$item" "$lang" 1010 0 "$jpgQuality"
     fi
-    EXT="jpg"
-    local HEIGHT; HEIGHT=$(getImageDimension "$ITEM-$LANG.jpg" "%h")
-    if [ "$HEIGHT" != "$OLDHEIGHT" ]; then
-      echo "$ITEM-$LANG height $OLDHEIGHT => $HEIGHT"
+    ext="jpg"
+    local height; height=$(getImageDimension "$item-$lang.jpg" "%h")
+    if [ "$height" != "$oldHeight" ]; then
+      echo "$item-$lang height $oldHeight => $height"
     fi
   fi
 }
 
 function getImgExt {
-  local ITEM="$1"
-  if isMenu "$ITEM"; then
+  local item="$1"
+  if isMenu "$item"; then
     echo "png"
-  elif [ "$ITEM" == "artemis" -o "$ITEM" == "series" ]; then
+  elif [ "$item" == "artemis" ] || [ "$item" == "series" ]; then
     echo "png"
   else
     echo "jpg"
@@ -326,49 +397,54 @@ function getImgExt {
 }
 
 function pdfToTrimmedImg {
-  local ITEM="$1"
-  local LANG="$2"
-  local EXT="$3"
-  local TARGET
-  if [ "$EXT" == "jpg" ]; then
-    TARGET="-strip -quality 50% $ITEM-$LANG.jpg"
+  local item="$1"
+  local lang="$2"
+  local ext="$3"
+  local jpgQuality="$4"
+  local -a target
+  if [ "$ext" == "jpg" ]; then
+    target=(-strip -quality "$jpgQuality" "$item-$lang.jpg")
   else
-    TARGET="-define png:include-chunk=none PNG24:$ITEM-$LANG.png"
+    target=(-define png:include-chunk=none "PNG24:$item-$lang.png")
   fi
-  gm convert -density 600 "$ITEM-$LANG.pdf" \
-    -flatten -trim -blur 2.6 -resize 50% +repage -density 72 \
-    $TARGET
+  local ppi=600
+  local resize="50%"
+  local blur=3 # discrete steps, interval (2,3] => 3
+  gm convert -density "$ppi" "$item-$lang.pdf" \
+    -flatten -trim -blur "$blur" -resize "$resize" +repage -density 72 \
+    "${target[@]}"
 }
 
 function getImageDimension {
-  local FILE="$1"
-  local FORMAT="$2"
-  local DIM; DIM=$(gm identify -format "$FORMAT" "$FILE" 2>/tmp/magick-err.txt)
-  local ERR; ERR=$(cat /tmp/magick-err.txt)
-  if [ "$ERR" != "" ]; then
-    fail "$FILE: $ERR"
+  local file="$1"
+  local format="$2"
+  local dim; dim=$(gm identify -format "$format" "$file" 2>"$gWebTmp/magick-err.txt")
+  local err; err=$(cat "$gWebTmp/magick-err.txt")
+  if [ "$err" != "" ]; then
+    fail "$file: $err"
   fi
-  echo "$DIM"
+  echo "$dim"
 }
 
 function getImageHalfWidth {
- local FILE="$1"
- local WIDTH; WIDTH=$(getImageDimension "$FILE" "%w")
- WIDTH=$(((WIDTH + 1) / 2))
- echo "$WIDTH"
+ local file="$1"
+ local width; width=$(getImageDimension "$file" "%w")
+ width=$(((width + 1) / 2))
+ echo "$width"
 }
 
 function addMenuImageBorders {
-  local MENU="$1"
-  local LANG="$2"
-  local WIDTH="$3"
-  local BORDER="$4"
-  local HEIGHT; HEIGHT=$(getImageDimension "$MENU-$LANG.png" "%h")
-  HEIGHT=$((HEIGHT + 2 * BORDER))
-  gm convert "$MENU-$LANG.png" -bordercolor white -border "$BORDER" \
-    -gravity west -extent "${WIDTH}x${HEIGHT}" \
-    -strip -quality 50% -density 72 "$MENU-$LANG.jpg"
-  rm "$MENU-$LANG.png"
+  local menu="$1"
+  local lang="$2"
+  local width="$3"
+  local border="$4"
+  local jpgQuality="$5"
+  local height; height=$(getImageDimension "$menu-$lang.png" "%h")
+  height=$((height + 2 * border))
+  gm convert "$menu-$lang.png" -bordercolor white -border "$border" \
+    -gravity west -extent "${width}x${height}" \
+    -strip -quality "$jpgQuality" "$menu-$lang.jpg"
+  rm "$menu-$lang.png"
 }
 
 function web {
@@ -380,382 +456,335 @@ function web {
   webWidthsCss
   webSitemap
   webSink
+  webValidateLocal
 }
 
 function webClean {
-  cd "$WEBDIR"
-  if [ -d sink ]; then
-    if [ -d sink/noindex ]; then
-      rm -r sink/noindex
-    fi
-    touch sink/dummy
-    rm sink/*
-  else
-    mkdir sink
-  fi
+  cd "$gWebDir"
+  mkdir -p sink
+  rm -rf sink/*
 }
 
 function webPages {
   #echo -n "webs "
   #SECONDS=0
-  cd "$WEBDIR"
+  cd "$gWebDir"
   checkNoLatexInHtml
-  for MID in mid1 mid2; do
-    setSvgSizes source "$MID.html" "/tmp/$MID-svg.html"
+  local mid
+  for mid in mid1 mid2; do
+    setSvgSizes source "$mid.html" "$gWebTmp/$mid-svg.html"
   done
-  for WEB in $(webs); do
-    setSvgSizes "$WEB" "$WEB-visual.html" /tmp/visual.html
-    for LANG in $(langs); do
+  local web
+  for web in "${gWebs[@]}"; do
+    setSvgSizes "$web" "$web-visual.html" "$gWebTmp/visual.html"
+    local lang
+    for lang in "${gLangs[@]}"; do
       #echo -n "."
-      #echo "$(webTarget "$WEB" "$LANG")".html
-      local OTHERLANG; OTHERLANG=$(otherLang "$LANG")
+      #echo "$(webTarget "$web" "$lang")".html
+      local otherLang; otherLang=$(otherLang "$lang")
 
-      for MID in mid1 mid2; do
-        sed "s/##$OTHERLANG##/$(webTarget "$WEB" "$OTHERLANG")/g" "/tmp/$MID-svg.html" >/tmp/$MID.html
+      for mid in mid1 mid2; do
+        sed -e "s|##$otherLang##|$(webTarget "$web" "$otherLang")|g" \
+            -e "s|##canonurl##|$(webUrl "$web" "$lang")|g" \
+            -e "s|##enurl##|$(webUrl "$web" en)|g" \
+            -e "s|##deurl##|$(webUrl "$web" de)|g" \
+            "$gWebTmp/$mid-svg.html" >"$gWebTmp/$mid.html"
       done
       cat \
         "source/top.html" \
-        "$WEB/$WEB-title.html" \
-        /tmp/mid1.html \
-        /tmp/visual.html \
-        /tmp/mid2.html \
-        "$WEB/$WEB-text.html" \
+        "$web/$web-title.html" \
+        "$gWebTmp/mid1.html" \
+        "$gWebTmp/visual.html" \
+        "$gWebTmp/mid2.html" \
+        "$web/$web-text.html" \
         source/bot.html \
-        >"/tmp/page.html"
-      htmlMultiToSingleLanguage "/tmp/page.html" sink/"$(webTarget "$WEB" "$LANG")".html "$LANG"
+        >"$gWebTmp/page.html"
+      htmlMultiToSingleLanguage "$gWebTmp/page.html" sink/"$(webTarget "$web" "$lang")".html "$lang"
 
-      for EXT in aux log synctex.gz "synctex(busy)"; do
-        if [ -f "$WEB/$WEB-$LANG.$EXT" ]; then rm "$WEB/$WEB-$LANG.$EXT"; fi
+      local ext
+      for ext in "${gTempExts[@]}"; do
+        rm -f "$web/$web-$lang$ext"
       done
-      if [ -f "$WEB/$WEB.log" ]; then rm "$WEB/$WEB.log"; fi
+      rm -f "$web/$web.log"
     done
-    local WEBIMGS; WEBIMGS="$(ls "$WEB/$WEB"*.jpg)"
-    for FILE in $WEBIMGS; do ln -s "../$FILE" sink; done
+    local file
+    for file in "$web/$web"*.jpg; do
+      ln -s "../$file" sink
+    done
   done
-  for LOG in def def-stronger def-lib contents mobile; do
-    if [ -f "source/$LOG.log" ]; then rm "source/$LOG.log"; fi
+  local log
+  for log in def def-lib contents mobile; do
+    rm -f "source/$log.log"
   done
   # cleanup temporary files
-  for MID in mid1 mid2; do
-    rm "/tmp/$MID-svg.html"
-    rm "/tmp/$MID.html"
+  for mid in mid1 mid2; do
+    rm "$gWebTmp/$mid-svg.html"
+    rm "$gWebTmp/$mid.html"
   done
-  rm /tmp/visual.html
-  rm /tmp/page.html
+  rm "$gWebTmp/visual.html"
+  rm "$gWebTmp/page.html"
   #echo " $SECONDS secs"
 }
 
+function webUrl {
+  local web="$1"
+  local lang="$2"
+  if isIndex "$web" "$lang"; then
+    echo "$gWebUrl"
+  elif [ "$web" == "patafont" ] && [ "$lang" == "en" ]; then
+    echo "${gWebUrl}patafont"
+  else
+    echo "$gWebUrl$(webTarget "$web" "$lang").html"
+  fi
+}
+
 function checkNoLatexInHtml {
-  local FAILED=0
-  local REGEX="[\\\`~{}]"
-  for WEB in $(webs); do
-    if grep -q "$REGEX" "$WEB/$WEB-text.html"; then
-      echo -e "$WEB/$WEB-text.html:"
-      grep "$REGEX" "$WEB/$WEB-text.html"
-      FAILED=1
+  local failed=0
+  local regex="[\\\`~{}]"
+  local web
+  for web in "${gWebs[@]}"; do
+    if grep -q "$regex" "$web/$web-text.html"; then
+      echo -e "$web/$web-text.html:"
+      grep "$regex" "$web/$web-text.html"
+      failed=1
     fi
   done
-  if [ $FAILED -eq 1 ]; then
+  if [ $failed -eq 1 ]; then
     exit 1
   fi
 }
 
 function htmlMultiToSingleLanguage {
-  local INFILE="$1"
-  local OUTFILE="$2"
-  local LANG="$3"
-  local OTHERLANG; OTHERLANG=$(otherLang "$LANG")
-  if [ -f "$OUTFILE" ]; then rm "$OUTFILE"; fi
-  local SKIP=0
-  while IFS='' read -r LINE || [[ -n "$LINE" ]]; do
-    local ISTAG=0
-    if [ "$LINE" == "-----" ]; then
+  local inFile="$1"
+  local outFile="$2"
+  local lang="$3"
+  local otherLang; otherLang=$(otherLang "$lang")
+  local skip=0
+  local line
+  while IFS='' read -r line || [[ -n "$line" ]]; do
+    local isTag=0
+    if [ "$line" == "-----" ]; then
       continue
-    elif [ "$LINE" == "<$LANG>" ]; then
-      ISTAG=1
-      SKIP=0
-    elif [ "$LINE" == "<$OTHERLANG>" ]; then
-      ISTAG=1
-      SKIP=1
-    elif [ "$LINE" == "</$LANG>" ] || [ "$LINE" == "</$OTHERLANG>" ]; then
-      ISTAG=1
-      SKIP=0
+    elif [ "$line" == "<$lang>" ]; then
+      isTag=1
+      skip=0
+    elif [ "$line" == "<$otherLang>" ]; then
+      isTag=1
+      skip=1
+    elif [ "$line" == "</$lang>" ] || [ "$line" == "</$otherLang>" ]; then
+      isTag=1
+      skip=0
     fi
-    if [ $SKIP -eq 0 ] && [ $ISTAG -eq 0 ]; then
-      echo "$LINE" >>"$OUTFILE"
+    if [ $skip -eq 0 ] && [ $isTag -eq 0 ]; then
+      printf '%s\n' "$line"
     fi
-  done < "$INFILE"
+  done <"$inFile" >"$outFile"
 }
 
 function setSvgSizes {
-  local DIR="$1"
-  local INFILE="$2"
-  local OUTFILE="$3"
-  cd "$WEBDIR"
-  if [ -f "$OUTFILE" ]; then rm "$OUTFILE"; fi
-  while IFS="" read -r LINE || [ -n "$LINE" ]; do
-    if [[ $LINE == *"AUTOSVG"* ]]; then
-      local CLASS; CLASS=$(expr "$LINE" : '.* class="\([^"]*\)".*')
-      local IMGFILE; IMGFILE=$(expr "$LINE" : '.* image="\([^"]*\)".*')
-      # get width and height in a single call because is relatively slow...
-      local WH; WH=$(getImageDimension "$DIR/$IMGFILE" "%w %h")
-      local WHARRAY; read -r -a WHARRAY <<< "$WH"
-      local WIDTH=${WHARRAY[0]}
-      local HEIGHT=${WHARRAY[1]}
-      echo "<svg class=\"$CLASS\" viewBox=\"0 0 $WIDTH $HEIGHT\" >" >>"$OUTFILE"
-      echo "  <image width=\"$WIDTH\" height=\"$HEIGHT\" xlink:href=\"$IMGFILE\"></image>" >>"$OUTFILE"
+  local dir="$1"
+  local inFile="$2"
+  local outFile="$3"
+  cd "$gWebDir"
+  local line
+  while IFS="" read -r line || [ -n "$line" ]; do
+    if [[ $line == *"AUTOSVG"* ]]; then
+      local class; class=$(expr "$line" : '.* class="\([^"]*\)".*')
+      local imgFile; imgFile=$(expr "$line" : '.* image="\([^"]*\)".*')
+      local wh; wh=$(getImageDimension "$dir/$imgFile" "%w %h")
+      local width="${wh% *}"
+      local height="${wh#* }"
+      echo "<svg class=\"$class\" viewBox=\"0 0 $width $height\" >"
+      echo "  <image width=\"$width\" height=\"$height\" xlink:href=\"$imgFile\"></image>"
     else
-      echo "$LINE" >>"$OUTFILE"
+      printf '%s\n' "$line"
     fi
-  done < "$DIR/$INFILE"
+  done <"$dir/$inFile" >"$outFile"
 }
 
 function webArts {
-  cd "$WEBDIR"
-  for ART in $ARTS; do
-    ln -s "../$ARTDIR/$ART.pdf" sink
-    for EXT in aux log synctex.gz "synctex(busy)"; do
-	  if [ -f "$ARTDIR/$ART.$EXT" ]; then rm "$ARTDIR/$ART.$EXT"; fi
-	done
+  cd "$gWebDir"
+  local art
+  for art in "${gArts[@]}"; do
+    ln -s "../$gArtDir/$art.pdf" sink
+    local ext
+    for ext in "${gTempExts[@]}"; do
+      rm -f "$gArtDir/$art$ext"
+    done
   done
 }
 
 function webSeries {
-  cd "$WEBDIR"
-  for SERIE in $SERIES; do
-    ln -s "../$SERIESDIR/$SERIE.pdf" sink
-    for EXT in aux log out synctex.gz "synctex(busy)" toc; do
-	  if [ -f "$SERIESDIR/$SERIE.$EXT" ]; then rm "$SERIESDIR/$SERIE.$EXT"; fi
-	done
+  cd "$gWebDir"
+  local filename
+  for filename in "${gSeries[@]}"; do
+    local volume; volume="$(getSeriesVolume "$filename")"
+    ln -s "../$gSeriesDir/v$volume/$filename.pdf" sink
+    local ext
+    for ext in "${gTempExts[@]}"; do
+      rm -f "$gSeriesDir/v$volume/$filename$ext"
+    done
   done
 }
 
 function webGeneral {
-  cd "$WEBDIR"
+  cd "$gWebDir"
   # menus (and cleanup latex generated files)
-  for MENU in $(menus); do
-    for LANG in $(langs); do
-      ln -s "../source/$MENU-$LANG.jpg" sink
-      for EXT in aux log synctex.gz "synctex(busy)"; do
-	    if [ -f "source/$MENU-$LANG.$EXT" ]; then rm "source/$MENU-$LANG.$EXT"; fi
-	  done
-	done
+  local menu
+  for menu in "${gMenus[@]}"; do
+    local lang
+    for lang in "${gLangs[@]}"; do
+      ln -s "../source/$menu-$lang.jpg" sink
+      local ext
+      for ext in "${gTempExts[@]}"; do
+        rm -f "source/$menu-$lang$ext"
+      done
+    done
   done
   # various files
-  for FILE in title.jpg white.jpg style.css robots.txt noindex; do
-    ln -s ../source/$FILE sink
+  local file
+  for file in title.jpg white.jpg style.css robots.txt noindex; do
+    ln -s ../source/$file sink
   done
-  for DIR in source/favicons source/cmusans source/perma source/temp artemis/perma; do
-    local FILES_IN_DIR; FILES_IN_DIR="$(ls $DIR)"
-    for FILE in $FILES_IN_DIR; do ln -s "../$DIR/$FILE" sink; done
+  local dir
+  for dir in source/favicons source/cmgraded source/perma source/temp art/perma; do
+    for file in "$dir"/*; do
+      ln -s "../$file" sink
+    done
   done
   # cleanup
-  local DS_STORE_FILES; DS_STORE_FILES="$(find -L sink -type f -name '.DS_Store')"
-  for FILE in $DS_STORE_FILES; do
-    rm "$FILE"
+  local dsStoreFiles; dsStoreFiles="$(find -L sink -type f -name '.DS_Store')"
+  for file in $dsStoreFiles; do
+    rm "$file"
   done
 }
 
 function webWidthsCss {
-  cd "$WEBDIR"
-  for MENU in $(menus); do
-    for LANG in $(langs); do
-      webWidthCssNonWeb "$MENU" "$MENU-$LANG"
+  cd "$gWebDir"
+  local menu
+  local lang
+  for menu in "${gMenus[@]}"; do
+    for lang in "${gLangs[@]}"; do
+      webWidthCssNonWeb "$menu" "$menu-$lang"
     done
   done
-  for NAME in title white; do
-    webWidthCssNonWeb "$NAME" "$NAME"
+  local name
+  for name in title white; do
+    webWidthCssNonWeb "$name" "$name"
   done
   echo >> sink/widths.css
-  for WEB in $(webs); do
-    if [ "$WEB" == "artemis" -o "$WEB" == "series" ]; then
-      local HILITE
-      if [ "$WEB" == "artemis" ]; then
-        HILITE="#80ff80"
-      else
-        HILITE="#80ffff"
-      fi
-      for FILE in $(cd $WEB; ls $WEB-*.jpg); do
-        NAME="${FILE%.*}"
-        local WIDTH; WIDTH=$(getImageHalfWidth "$WEB/$FILE")
-        echo "svg.$NAME {max-width: ${WIDTH}px}" >> sink/widths.css
-        echo "svg.$NAME rect:hover {fill:$HILITE}" >> sink/widths.css
+  local web
+  for web in "${gWebs[@]}"; do
+    if [ "$web" == "artemis" ] || [ "$web" == "series" ]; then
+      local path
+      for path in "$web/$web"-*.jpg; do
+        local filename="${path##*/}"ok
+        name="${filename%.*}"
+        local width; width=$(getImageHalfWidth "$path")
+        echo "svg.$name {max-width: ${width}px}" >> sink/widths.css
       done
     else
-      for LANG in $(langs); do
-        local WIDTH; WIDTH=$(getImageHalfWidth "$WEB/$WEB-$LANG.jpg")
-        echo "svg.$WEB-$LANG {max-width: ${WIDTH}px}" >> sink/widths.css
+      for lang in "${gLangs[@]}"; do
+        local width; width=$(getImageHalfWidth "$web/$web-$lang.jpg")
+        echo "svg.$web-$lang {max-width: ${width}px}" >> sink/widths.css
       done
     fi
   done
 }
 
 function webWidthCssNonWeb {
-  local ITEM="$1"
-  local ITEMLANG="$2"
-  local WIDTH; WIDTH=$(getImageHalfWidth "source/$ITEMLANG.jpg")
-  local MAXORNOT
-  if [ "$ITEM" == "contents" ]; then
-    MAXORNOT="width"
+  local item="$1"
+  local itemLang="$2"
+  local width; width=$(getImageHalfWidth "source/$itemLang.jpg")
+  local maxOrNot
+  if [ "$item" == "contents" ]; then
+    maxOrNot="width"
   else
-    MAXORNOT="max-width"
+    maxOrNot="max-width"
   fi
-  echo "svg.$ITEMLANG {$MAXORNOT: ${WIDTH}px}" >> sink/widths.css
+  echo "svg.$itemLang {$maxOrNot: ${width}px}" >> sink/widths.css
 }
 
 function webSitemap {
-  cd "$WEBDIR/sink"
-  local DATE; DATE=$(date +%Y-%m-%d)
-  echo "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" >sitemap.xml
-  echo "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">" >>sitemap.xml
-  for LANG in $(langs); do
-    echo >>sitemap.xml
-    echo "  <!-- core web pages ($LANG) -->" >>sitemap.xml
-    echo >>sitemap.xml
-    for WEB in $(webs); do
-      if [ "$WEB" == "welcome" ]; then
-        echo "  <url>" >> sitemap.xml
-        echo -n "    <loc>https://www.exactphilosophy.net/" >> sitemap.xml
-        if ! isIndex "$WEB" "$LANG"; then
-          echo -n "$(webTarget "$WEB" "$LANG").html" >>sitemap.xml
+  cd "$gWebDir/sink"
+  {
+    echo "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+    echo "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">"
+    local lang
+    for lang in "${gLangs[@]}"; do
+      echo
+      echo "  <!-- core web ($lang) -->"
+      echo
+      local web
+      for web in "${gWebs[@]}"; do
+        if [ "$web" != "noindex" ]; then
+          echo -n "  <url><loc>$(webUrl "$web" "$lang")</loc>"
+          echo "<lastmod>$(webDate "$web")</lastmod></url>"
         fi
-        echo "</loc>" >>sitemap.xml
-        echo "    <lastmod>$DATE</lastmod>" >>sitemap.xml
-        echo "    <priority>1.0</priority>" >>sitemap.xml
-        echo "  </url>" >>sitemap.xml
-        echo >>sitemap.xml
-      elif [ "$WEB" != "noindex" ]; then
-        echo -n "  <url><loc>https://www.exactphilosophy.net/" >> sitemap.xml
-        echo "$(webTarget "$WEB" "$LANG").html</loc><lastmod>$DATE</lastmod></url>" >>sitemap.xml
-      fi
+      done
     done
-  done
-  echo >>sitemap.xml
-  echo "  <!-- artemis articles (multiple languages) -->" >>sitemap.xml
-  echo >>sitemap.xml
-  for ART in $ARTS; do
-    ARR=(${ART//\// })
-    echo "  <url><loc>https://www.exactphilosophy.net/${ARR[1]}.pdf</loc><lastmod>$DATE</lastmod></url>" >>sitemap.xml
-  done
-  echo >>sitemap.xml
-  echo "</urlset>" >>sitemap.xml
+    echo
+    echo "  <!-- artemis articles (multiple languages) -->"
+    echo
+    local art
+    for art in "${gArts[@]}"; do
+      echo -n "  <url><loc>$gWebUrl${art#*/}.pdf</loc>"
+      echo "<lastmod>$(artDate "$art")</lastmod></url>"
+    done
+    echo
+    echo "</urlset>"
+  } >sitemap.xml
+}
+
+function webDate {
+  local web="$1"
+  commitDateOrToday "$gWebDir/$web"
+}
+
+function artDate {
+  local art="$1"
+  commitDateOrToday "$gWebDir/$gArtDir/${art%/*}"
+}
+
+function commitDateOrToday {
+  if [ -n "$(git status --porcelain -- "$@")" ]; then
+    # today for uncommitted changes
+    date +%Y-%m-%d
+  else
+    git log -1 --format=%cs -- "$@"
+  fi
 }
 
 function webSink {
-  cd "$WEBDIR"
-  if [ -f sink/.DS_Store ]; then
-    rm sink/.DS_Store
-  fi
-  if [ -d ~/Desktop/sink ]; then
-    rm -r ~/Desktop/sink
-  fi
+  cd "$gWebDir"
+  rm -f sink/.DS_Store
+  rm -rf "$gWebSink"
   # -p preserves modification times (and more),
   # combined with -t for rsync speeds up publication
-  cp -LRp sink/ ~/Desktop/sink/
+  cp -LRp sink/ "$gWebSink/"
+}
+
+function webValidateLocal {
+  local htmlFilesToValidateExpr="find -L -- * -type f -name '*.html'"
+  webValidator_validateHtmlFiles "$gWebSink" "$htmlFilesToValidateExpr" /dev/null
 }
 
 function publish {
-  local SSH_CONFIG_DIR=/Volumes/pies/misc/hosting/local
-  local SSH_SOURCE_DIR=~/Desktop/sink
-  local SSH_TARGET_ID="xphi"
-  sshPublisher_publish $SSH_CONFIG_DIR $SSH_SOURCE_DIR "$SSH_TARGET_ID"
+  local sshTargetId="xphi"
+  local sshConfigDir=~/tech/sym/"$sshTargetId"
+  local sshSourceDir="$gWebSink"
+  sshPublisher_publish "$sshConfigDir" "$sshSourceDir" "$sshTargetId"
 }
 
 function validate {
-  local SOURCE_DIR=~/Desktop/sink
-  local TARGET_DOMAIN=www.exactphilosophy.net
+  webValidateRemote
+}
+
+function webValidateRemote {
   # not excluding other forums, yet, because might more likely still change there
-  local DIRS_TO_SKIP_IN_SIZE_VALIDATION="noindex/odyssey/astro/img"
-  #local DIRS_TO_SKIP_IN_SIZE_VALIDATION=""
-  local HTML_FILES_TO_VALIDATE_EXPR="find -L * -type f -name '*.html'"
-  webValidator_validateFileSizes $SOURCE_DIR $TARGET_DOMAIN $DIRS_TO_SKIP_IN_SIZE_VALIDATION
-  webValidator_validateHtmlFiles $SOURCE_DIR "$HTML_FILES_TO_VALIDATE_EXPR"
-}
-
-function pocket {
-  # absolute symlinks for latex
-  pocketClean
-  pocketWork
-  pocketWebpages
-}
-
-function pocketClean {
-  cd "$WEBDIR"
-  if [ -d workpocket ]; then
-    touch workpocket/dummy
-    rm -rf workpocket/*
-  else
-    mkdir workpocket
-  fi
-}
-
-function pocketWork {
-  mkdir "$WEBDIR/workpocket/source"
-  cd "$WEBDIR/source"
-  local IMGS; IMGS="$(ls i-* 2>/dev/null || true)"
-  for IMG in $IMGS; do
-    ln -s "$WEBDIR/source/$IMG" "$WEBDIR/workpocket/source/$IMG"
-  done
-  for WEB in $(webs); do
-    mkdir "$WEBDIR/workpocket/$WEB"
-    cd "$WEBDIR/$WEB"
-    local IMGS; IMGS="$(ls i-* 2>/dev/null || true)"
-    for IMG in $IMGS; do
-      ln -s "$WEBDIR/$WEB/$IMG" "$WEBDIR/workpocket/$WEB/$IMG"
-    done
-  done
-}
-
-function pocketWebpages {
-  echo -n "pocket book pages "
-  for LANG in $(langs); do
-    echo -n "" > "$WEBDIR/workpocket/web-$LANG.inc"
-  done
-  SECONDS=0
-  pocketWebpagesDef
-  echo -n "."
-  for WEB in $(webs); do
-    if [ "$WEB" != "noindex" ]; then
-      cp "$WEBDIR/$WEB/$WEB.tex" "$WEBDIR/workpocket/$WEB/$WEB.tex"
-      for LANG in $(langs); do
-        echo -n "."
-        # so far nothing to adjust
-        cp "$WEBDIR/$WEB/$WEB-$LANG.tex" "$WEBDIR/workpocket/$WEB/$WEB-$LANG.tex"
-        texToPdf "$WEBDIR/workpocket/$WEB" "$WEB-$LANG.tex"
-        local N; N=$(pdfPageCount "$WEB-$LANG.pdf")
-        for ((I=1; I <= N; I++)); do
-          local LINE="\bookWeb{$WEB}{-$LANG}{$I}"
-          if [ $I -eq 1 ]; then
-            LINE="$LINE\addcontentsline{toc}{\\toctype$WEB}{\\toctitle$WEB}"
-          fi
-          echo "$LINE" >> "$WEBDIR/workpocket/web-$LANG.inc"
-        done
-      done
-    fi
-  done
-  echo " $SECONDS secs"
-}
-
-function pocketWebpagesDef {
-  local REPLACE=0
-  while IFS='' read -r LINE || [[ -n "$LINE" ]]; do
-    if [[ $LINE == \\documentclass* ]]; then
-      REPLACE=1
-      cat "$WEBDIR/source/pocket/webpage-doc-def.tex"
-    elif [ "$LINE" == "" ]; then
-      REPLACE=0
-      echo
-    elif [ $REPLACE -eq 0 ]; then
-      echo "$LINE"
-    fi
-  done < "$WEBDIR/source/def.tex" > "$WEBDIR/workpocket/source/def.tex"
-  cp "$WEBDIR/source/def-stronger.tex" "$WEBDIR/workpocket/source/def-stronger.tex"
-  cp "$WEBDIR/source/def-lib.tex" "$WEBDIR/workpocket/source/def-lib.tex"
-}
-
-function pdfPageCount {
-  local PDFFILE="$1"
-  identify "$PDFFILE" 2>/dev/null | wc -l | tr -d ' '
+  local -a dirsToSkip=(noindex/odyssey/astro/img)
+  #local -a dirsToSkip=()
+  webValidator_validateFileSizes "$gWebSink" "$gWebDomain" "${dirsToSkip[@]}"
 }
 
 function odyssey {
@@ -763,48 +792,98 @@ function odyssey {
 }
 
 function validateImageLinks {
-  cd "$WEBDIR/source/noindex/odyssey"
-  local NUNLINKED=0
-  for FORUM in usenet astro yijing babylon; do
-    local FILES="$FORUM"
-    if [ "$FORUM" == "astro" ];  then
-      FILES="astro astro2"
+  cd "$gWebDir/source/noindex/odyssey"
+  local nUnlinked=0
+  local forum
+  for forum in usenet astro yijing babylon; do
+    local files="$forum"
+    if [ "$forum" == "astro" ];  then
+      files="astro astro2"
     fi
-    for FILE in $FILES; do
-      declare N_$FILE=0
+    local file
+    local -A nLinked=()
+    for file in $files; do
+      nLinked[$file]=0
     done
-    for IMG in $(ls $FORUM/img); do
-      #echo "$FORUM $IMG"
-      local NTOTAL=0
-      for FILE in $FILES; do
-        N=$(cat $FILE.html | grep $FORUM/img/$IMG | wc -l)
-        if [ $N -ge 1 ]; then
-          let N_$FILE=$((N_$FILE + 1))
+    local img
+    for img in "$forum"/img/*; do
+      #echo "$img"
+      local nTotal=0
+      for file in $files; do
+        local n; n=$(grep -c "$img" "$file.html" 2>/dev/null || true)
+        if [ "$n" -ge 1 ]; then
+          (( nLinked[$file] += 1 ))
+          (( nTotal += n ))
         fi
-        NTOTAL=$((NTOTAL + N))
       done
-      if [ $NTOTAL -eq 0 ]; then
-        NUNLINKED=$((NUNLINKED + 1))
-        echo "$FORUM $IMG"
+      if [ $nTotal -eq 0 ]; then
+        ((nUnlinked += 1))
+        echo "$img"
       fi
     done
-    for FILE in $FILES; do
-      local VARNAME=N_$FILE
-      local NLINKED=${!VARNAME}
-      echo "$FILE $NLINKED linked images"
+    for file in $files; do
+      echo "$file ${nLinked[$file]} linked images"
     done
   done
-  [ $NUNLINKED -eq 0 ]
+  [ $nUnlinked -eq 0 ]
 }
 
-function t1e1s {
-  cd "$WEBDIR/series/series/t1/t1e1"
-  ./t1e1s.sh
-  # twice for toc
-  for N in {1..2}; do
-    texToPdf . t1e1s-en-space-time-elements.tex
-    texToPdf . t1e1s-de-raum-zeit-elemente.tex
+function series {
+  local -x XPHI_SERIES_BUILD=snapshot # snapshot or release
+  local -x XPHI_SERIES_MEDIUM=screen # screen or paper
+  # volume 1 contains the core web as appendix
+  "$gWebDir/$gSeriesDir"/v1/web.sh
+  echo -n "series "
+  SECONDS=0
+  local filename
+  for filename in "${gSeries[@]}"; do
+    local volume; volume="$(getSeriesVolume "$filename")"
+    # needs 2 runs for untagged pdf with toc
+    (cd "$gWebDir/$gSeriesDir/v$volume" \
+      && texToPdf . "$filename.tex" 2)
   done
+  echo " $SECONDS secs"
+}
+
+function initTexLog {
+  mkdir -p $gTexLogDir
+  rm -rf ${gTexLogDir:?}/*
+  gTexLog=1
+}
+
+function fontlist {
+  local fontsWithFiles=~/Desktop/fonts-with-files.txt
+  local fontsUniqueSorted=~/Desktop/fonts-unique-sorted.txt
+  local fontsTemp="$gWebTmp/fonts-temp.txt"
+  if [ -f "$fontsWithFiles" ]; then rm "$fontsWithFiles"; fi
+  if [ -f "$fontsTemp" ]; then rm "$fontsTemp"; fi
+
+  cd $gTexLogDir
+  local file
+  for file in *.log; do
+    local text=""
+    local endSeen=0
+    local line
+    while IFS="" read -r line || [ -n "$line" ]; do
+      if [ "$line" == "" ] && [ $endSeen -eq 0 ]; then
+        text=""
+      elif [[ "$line" == "Output written on"* ]] || [[ "$line" == "Transcript written on"* ]]; then
+        endSeen=1
+        text="$text "
+      else
+        text="$text$line"
+      fi
+    done < "$file"
+    for line in $(echo "$text" | tr "<" "\n" | tr ">" "\n"); do
+      if [[ "$line" == "/Users/"* ]] || [[ "$line" == "/usr/local/texlive/"* ]]; then
+        echo "$file $line" >> "$fontsWithFiles"
+        echo "$line" >> "$fontsTemp"
+      fi
+    done
+  done
+  sort -u "$fontsTemp" >"$fontsUniqueSorted"
+  #cat "$fontsUniqueSorted"
+  rm -rf "$fontsTemp"
 }
 
 function fail {
@@ -813,6 +892,7 @@ function fail {
 }
 
 function success {
+  rm -rf "$gWebTmp"
   trap - EXIT
 }
 

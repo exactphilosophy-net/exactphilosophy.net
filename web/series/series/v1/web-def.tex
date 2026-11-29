@@ -1,0 +1,49 @@
+% core web (appendix)
+
+\usepackage{multirow}
+\usepackage{pict2e}
+\usepackage{relsize}
+\usepackage{progressbar}
+\usepackage{ifthen}
+\usepackage{accsupp}
+
+\makeatletter
+
+\newlength{\bookWebFootskip}
+
+\newcommand{\bookWebBegin}{%
+  \setlength{\bookWebFootskip}{\dimexpr\footskip+\textheight-138.34189mm}%
+  \newgeometry{twoside, inner=16.5mm, outer=13mm, top=11.2mm,
+    headheight=0mm, headsep=0mm, includehead, includefoot,
+    textheight=138.34189mm, footskip=\bookWebFootskip}%
+  \begingroup
+  \raggedbottom
+  \microtypesetup{protrusion=false,expansion=false}%
+  \sectionfont{}%
+  \sfcode"201D=1000
+  \let\en\undefined
+  \let\de\undefined
+  \let\fr\undefined
+  \def\web{web}%
+  \input{web/source/def-lib.tex}%
+  \ifseriesPaper
+    % a bit darker for print
+    \definecolor{odyssey}{rgb}{0,0,0.7}
+  \fi
+  \let\bookWebAddcontentsline\addcontentsline
+  \let\addcontentsline\@gobblethree
+  \normalfont}
+
+\newcommand{\bookWebPage}[1]{%
+  \newpage
+  \phantomsection
+  \bookWebAddcontentsline{toc}{\csname toctype#1\endcsname}{\csname toctitle#1\endcsname}%
+  \graphicspath{{\web/#1/}}%
+  \input{web/#1/#1.tex}\par}
+
+\newcommand{\bookWebEnd}{%
+  \clearpage
+  \endgroup
+  \restoregeometry}
+
+\makeatother

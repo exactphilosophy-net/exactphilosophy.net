@@ -1,0 +1,30 @@
+% letter is the default on my mac, but to make sure
+\documentclass[twoside,11pt,letterpaper]{article}
+\pagestyle{plain}
+\textheight=238mm
+\oddsidemargin=12.2mm
+\evensidemargin=12.2mm
+\topmargin=-15mm
+
+\def\web{../..}
+\input{\web/source/def-use.tex}
+
+\renewcommand{\thepage}{\footnotesize\color{gray}\arabic{page}}
+
+\newcommand{\avantgarde}{
+  \thispagestyle{empty}
+  \noindent\hspace{-3.5mm}\href{https://www.exactphilosophy.net/}{\includegraphics[scale=0.25]{../i-title.pdf}}\par
+  \vspace{-4.85mm}\subsubsection*{\href{https://www.exactphilosophy.net/}{\color{avant}avantgarde}}
+}
+
+\input{\web/source/def-lib.tex}
+
+% French guillemets by raising small math ≪ and ≫ slightly.
+% Is how babel does it at least in PDFLaTeX since about 1996.
+\usepackage{newunicodechar}
+\newcommand{\CMGguillemet}[2]{%
+  \BeginAccSupp{method=hex,unicode,ActualText=#1}%
+    \leavevmode\raise0.25ex\hbox{$\scriptscriptstyle#2$}%
+  \EndAccSupp{}}
+\newunicodechar{«}{\CMGguillemet{00AB}{\ll}}% « opening
+\newunicodechar{»}{\CMGguillemet{00BB}{\gg}}% » closing

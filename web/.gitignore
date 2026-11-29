@@ -2,7 +2,6 @@ Icon[^M]
 
 /sink
 /workbook
-/workpocket
 /.idea
 
 *.aux
@@ -11,3 +10,4 @@ Icon[^M]
 *.synctex.gz
 *.synctex(busy)
 *.toc
+*-luamml-mathml.html

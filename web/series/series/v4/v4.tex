@@ -1,0 +1,75 @@
+% !TEX TS-program = lualatex
+
+% TODO before publishing: ISBNs correct?
+\newcommand{\seriesVolumeNo}{4}
+\newcommand{\seriesVolumeEditionNo}{1}
+
+% Title as text
+\newcommand{\seriesVolumeTitleText}{%
+\en{Elemental Changes in the I Ching}%
+\de{Elementare Wandlungen im I Ging}}
+
+% Set PDF title and author
+\seriesVolumeEditionPdfTitleHypersetup
+
+% TODO tune colors for print and kerning...
+% Title in color as used on title pages
+\newcommand{\seriesVolumeTitle}{%
+\begin{center}{\huge
+\en{\seriesIChingViolet{Elemental Changes}}%
+\de{\seriesIChingViolet{Elementare Wandlungen}}}
+\end{center}
+\begin{center}{\huge
+\en{\seriesIChingViolet{in the I Ching}}%
+\de{\seriesIChingViolet{im I Ging}}}
+\end{center}
+}
+
+% Copyright from the year a first snapshot of the first edition was online until now
+% (is tied to the volume, not the edition, continuous revisions/additions)
+\newcommand{\seriesVolumeYearsCopyright}{2026-\en{now}\de{jetzt}}
+
+% TODO set fixed year once publishing in print
+% Year the current edition was published in print as paperback
+% (is tied to the edition, not the volume, different ISBNs)
+\newcommand{\seriesVolumeEditionYearFirstPrinted}{\the\year}
+
+\seriesFrontCover
+
+\seriesFirstTitlePage
+\seriesFirstTitlePageReverse
+\seriesSecondTitlePage
+\seriesSecondTitlePageReverse
+\seriesTableOfContents
+
+%\seriesEmptyPage
+\seriesAboutSection
+
+%••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
+\chapter{\en{Past}\de{Vergangenheit}}
+%••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
+
+\en{…}%
+\de{…}
+
+%••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
+\chapter{\en{Present}\de{Gegenwart}}
+%••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
+
+\en{…}%
+\de{…}
+
+%••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
+\chapter{\en{Future}\de{Zukunft}}
+%••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
+
+\en{…}%
+\de{…}
+
+
+\seriesFinalPageArtecatLogo
+% no empty pages at the end needed; ingramspark adds
+% 2 or 3 pages to make even plus printer's page with bar code;
+% just add also 2 or 3 pages when getting the cover template.
+
+\seriesBackCover
