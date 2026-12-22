@@ -94,8 +94,6 @@ function setup {
     cognition/quellen-der-erkenntnis
     elements/the-pyramids-and-the-four-elements
     elements/the-roots-of-the-four-elements-in-empedocles-poem-and-similarly-veiled-in-the-hippocratic-oath
-    meta/are-dark-matter-and-energy-neutrinos
-    meta/life-is-awareness
     paradoxes/paradox-of-love
     paradoxes/paradox-of-measurement
     paradoxes/paradox-of-solar-eclipses
@@ -139,35 +137,35 @@ function setup {
 
   gSeriesDir="series/series"
   gSeries=(
-    v1e1-snapshot-space-time-elements
-    b1a1-schnappschuss-raum-zeit-elemente
+    v1e1s-space-time-elements
+    b1a1s-raum-zeit-elemente
     #
-    v2e1-snapshot-collective-beings
-    b2a1-schnappschuss-kollektive-wesen
+    v2e1s-collective-beings
+    b2a1s-kollektive-wesen
     #
-    v3e1-snapshot-zodiac-signs-as-metamorphoses-between-elements
-    b3a1-schnappschuss-tierkreiszeichen-als-metamorphosen-zwischen-elementen
+    v3e1s-zodiac-signs-as-metamorphoses-between-elements
+    b3a1s-tierkreiszeichen-als-metamorphosen-zwischen-elementen
     #
-    v4e1-snapshot-elemental-changes-in-the-i-ching
-    b4a1-schnappschuss-elementare-wandlungen-im-i-ging
+    v4e1s-elemental-changes-in-the-i-ching
+    b4a1s-elementare-wandlungen-im-i-ging
     #
-    v5e1-snapshot-artemis
-    b5a1-schnappschuss-artemis
+    v5e1s-artemis
+    b5a1s-artemis
     #
-    v6e1-snapshot-sedna-times
-    b6a1-schnappschuss-sedna-zeiten
+    v6e1s-sedna-times
+    b6a1s-sedna-zeiten
     #
-    v7e1-snapshot-as-horoscope-so-below
-    b7a1-schnappschuss-wie-horoskop-so-unten
+    v7e1s-as-horoscope-so-below
+    b7a1s-wie-horoskop-so-unten
     #
-    v8e1-snapshot-astro-research
-    b8a1-schnappschuss-astro-forschung
+    v8e1s-astro-research
+    b8a1s-astro-forschung
     #
-    v9e1-snapshot-usenet-jewels
-    b9a1-schnappschuss-forumsperlen
+    v9e1s-usenet-jewels
+    b9a1s-forumsperlen
     #
-    v10e1-snapshot-letters-to-a-magpie
-    b10a1-schnappschuss-briefe-an-eine-elster
+    v10e1s-letters-to-a-magpie
+    b10a1s-briefe-an-eine-elster
   )
 
   gLangs=(en de)

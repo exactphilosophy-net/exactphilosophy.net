@@ -4,8 +4,24 @@
 % front: jpeg quality 10 (typically)
 % back: png 8 (typically selective palette)
 
+\input{../../../source/def-abs.tex}
+
+\usepackage[serif=none,math=none]{cmgraded}
+
+% SeriesMath = PATAFONTd2400p5e6xNewCMMath-Book
+% The SeriesMath.otf file is not for distribution at the moment,
+% only for completeness included in the public archive copy
+% of the source of this website on github.
+% (Basically GUST license inherited from Latin Modern, see the
+% font version 4.0 as included in Antonis Tsolomitis' CTAN package
+% 'newcomputermodern' version 8.1.1 of 22 June 2026 for details;
+% the basic math glyphs+metrics are from Latin Modern, apparently
+% made blacker at least initially algorithmically across the glyphs,
+% maybe most likely using Fontforge features.)
+\usepackage{unicode-math}
+\setmathfont[Path=\abspath{..}/,Extension=.otf]{SeriesMath}
+
 \usepackage[ngerman,english,shorthands=off]{babel}
-\usepackage[serif=none]{cmgraded}
 \usepackage[includefoot,includehead]{geometry}
 \usepackage{fancyhdr}
 \usepackage{graphicx}
@@ -14,13 +30,10 @@
 \usepackage{contour}
 \usepackage{fontspec}
 \usepackage{pdfpages}
-% (note: preview on mac displays filename instead as window title)
+% (preview on mac anyways displays filename as window title)
 \usepackage[hidelinks,pdfdisplaydoctitle=true]{hyperref}
 \usepackage{datetime2}
 \usepackage{microtype}
-
-% TODO remove again
-\usepackage{luacode}
 
 % Language shortcuts
 \newcommand{\en}[1]{\iflanguage{english}{#1}{}}
@@ -106,6 +119,7 @@
 \definecolor{seriesDarkred}{rgb}{0.8,0.0,0.0}
 \definecolor{seriesGray}{gray}{0.5}
 \definecolor{seriesDarkGray}{gray}{0.3}
+\definecolor{seriesLightGray}{gray}{0.7}
 
 % e.g. collective beings
 \definecolor{seriesBrightGreen}{rgb}{0.263,0.870,0.506}
@@ -143,18 +157,23 @@ S\hspace{0.025em}t\hspace{0.04em}a\hspace{0.025em}l\hspace{0.025em}d\hspace{0.02
 \newcommand{\seriesSnapshotDate}{\DTMtoday}
 \newcommand{\seriesSnapshotDateTime}{\DTMnow}
 
+% Clearly mark snapshots on front cover
+\newcommand{\seriesCoverSnapshot}{%
+\thispagestyle{empty}%
+\vspace*{-10mm}\hspace{52mm}%
+\mbox{\scriptsize\color{seriesLightGray}ONLINE SNAPSHOT \seriesSnapshotDate}%
+}
+
 % ISBN includes
-\newcommand{\seriesSnapshot}{\en{SNAPSHOT}\de{SCHNAPPSCHUSS}}
 \newcommand{\seriesVolumeEditionISBN}{%
 \ifseriesRelease%
 \en{\input{en-isbn.txt} (Paperback)}%
 \de{\input{de-isbn.txt} (Taschenbuch)}%
 \else%
-{\color{red}ONLINE \seriesSnapshot\ \seriesSnapshotDateTime}%
+{\color{red}ONLINE SNAPSHOT \seriesSnapshotDateTime}%
 \fi}
 
 % PDF title
-
 \newcommand{\seriesVolumeEditionTitlePrefix}{%
 \en{Volume}\de{Band} \seriesVolumeNo\ %
 \en{Edition}\de{Ausgabe} \seriesVolumeEditionNo%
@@ -163,7 +182,7 @@ S\hspace{0.025em}t\hspace{0.04em}a\hspace{0.025em}l\hspace{0.025em}d\hspace{0.02
 \ifseriesRelease%
 {\seriesVolumeEditionTitlePrefix \seriesVolumeTitleText}%
 \else%
-{\seriesVolumeEditionTitlePrefix\ ONLINE \seriesSnapshot\ \seriesSnapshotDate\ \seriesVolumeTitleText}%
+{\seriesVolumeEditionTitlePrefix\ ONLINE SNAPSHOT \seriesSnapshotDate\ \seriesVolumeTitleText}%
 \fi}
 \newcommand{\seriesVolumeEditionPdfTitleHypersetup}{%
   \hypersetup{
@@ -193,8 +212,8 @@ S\hspace{0.025em}t\hspace{0.04em}a\hspace{0.025em}l\hspace{0.025em}d\hspace{0.02
 
 \newcommand{\seriesFrontCover}{
 \ifseriesRelease\else
-\en{\includepdf{en-alpha.jpg}}%
-\de{\includepdf{de-alpha.jpg}}
+\en{\includepdf[pagecommand={\seriesCoverSnapshot}]{en-alpha.jpg}}%
+\de{\includepdf[pagecommand={\seriesCoverSnapshot}]{de-alpha.jpg}}%
 \thispagestyle{empty}
 \mbox{ }
 \newpage
@@ -257,8 +276,8 @@ Copyright © \seriesVolumeYearsCopyright\hspace{0.15mm} \seriesAuthor\newline
 \vspace{-3mm}\noindent
 ISBN \seriesVolumeEditionISBN\newline\par
 \vspace{-3mm}\noindent
-\textcolor{seriesGray}{exactphilosophy.net \en{series}\de{reihe} $\cdot$
-  \en{volume}\de{band} \seriesVolumeNo\ $\cdot$
+\textcolor{seriesGray}{exactphilosophy.net \en{series}\de{reihe} ·
+  \en{volume}\de{band} \seriesVolumeNo\ ·
   \en{edition}\de{ausgabe} \seriesVolumeEditionNo}\newline\par
 \vspace{-3mm}\noindent
 Artecat Alain Stalder, Adliswil, \en{Switzerland}\de{Schweiz}\newline\par

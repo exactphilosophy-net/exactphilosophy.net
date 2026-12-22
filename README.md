@@ -55,3 +55,18 @@ Updated omissions:
 - `series/series/v{<vol>}/{en|de}-isbn.txt`
 - `source/noindex/books/{xphi|ste}*.pdf`
 - `source/noindex/odyssey/{<venue>}{.html|/}`
+
+### update 2026-12-22
+
+Replaced Type 1 cmgraded math with a slightly blackened version
+of "New Computer Modern Math", in the very few places where it
+appears, practically never as full formulas. The same fond would
+also be used for the presumably little math in the book series.
+
+But I hope that by focussing on ELEMENTAL in the next few years,
+I might find some kind of breakthrough regarding my core idea,
+unsure as ever if anything could still change noticeably...
+
+On the side, I removed the two "metaideas" articles: the first
+one was mostly not "Occam's razor", the second one reduced in
+the lead under "dreams" and no incentive to evolve it for now.

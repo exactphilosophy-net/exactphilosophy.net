@@ -30,6 +30,10 @@
 \definecolor{saffronback}{rgb}{1.000,0.878,0.627}
 \definecolor{saffronfront}{rgb}{0.376,0.125,0.000}
 
+\newenvironment{leads}%
+{\small\begin{list}{•}{\setlength{\leftmargin}{10pt}}}%
+{\end{list}\normalsize}
+
 \newcommand{\cometartemisscale}[1]{\includegraphics[scale=#1]{\web/source/i-comet.jpg}\hspace{-0.028453em} artemis}
 \newcommand\cometartemis{\cometartemisscale{0.018}}
 \newcommand\cometartemissection{\cometartemisscale{0.0225}}
@@ -38,8 +42,23 @@
 \newcommand{\patafont}[1]{\includegraphics[scale=#1]{\web/source/i-patafont.png}}
 \newcommand{\yinyang}{\includegraphics[scale=0.135]{\web/source/i-yinyang.jpg}}
 
-\newcommand{\rarr}{\,$\rightarrow$\,}
-\newcommand{\lrarr}{\,$\leftrightarrow$\,}
+\newcommand{\xphi}{x$\varphi$}
+
+\newcommand{\rarr}{\raisebox{0.2ex}{\textscale{0.8}{$\rightarrow$}}}
+\newcommand{\larr}{\raisebox{0.2ex}{\textscale{0.8}{$\leftarrow$}}}
+\newcommand{\lrarr}{\raisebox{0.2ex}{\textscale{0.8}{$\leftrightarrow$}}}
+
+\newcommand{\circbullet}{\raisebox{0.15ex}{\textscale{0.9}{$◦$}}}
+
+\newcommand{\languagetriangle}{%
+\BeginAccSupp{method=pdfstringdef,ActualText={▹}}%
+\raisebox{0.25ex}{\textscale{0.5}{$\triangleright$}}\hspace{0.03em}%
+\EndAccSupp{}}
+
+\newcommand{\starborn}{\raisebox{0.37ex}{\scriptsize*}}
+\newcommand{\starref}{\raisebox{0.5ex}{\smaller\smaller*}}
+
+\newcommand{\centertilde}{\raisebox{-0.7ex}{\~{}}}
 
 % greek elements
 \newcommand{\elfire}{

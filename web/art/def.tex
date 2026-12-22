@@ -7,6 +7,7 @@
 \topmargin=-15mm
 
 \def\web{../..}
+\input{\web/source/def-abs.tex}
 \input{\web/source/def-use.tex}
 
 \renewcommand{\thepage}{\footnotesize\color{gray}\arabic{page}}
@@ -19,12 +20,21 @@
 
 \input{\web/source/def-lib.tex}
 
+\usepackage{newunicodechar}
+
+% horizontal h-bar, use via unicode char in source (text+math modes),
+% while \hbar in math mode keeps using the one of the math font
+% (unicode only has a single slot and LM Math etc. chose a diagonal bar)
+\newunicodechar{ℏ}{%
+\BeginAccSupp{method=hex,unicode,ActualText=210F}%
+  \textrm{\textit{\hspace{0.24em}\raisebox{-0.2ex}{$\bar{\mathbb{}}$}\hspace{-0.25em}h}}%
+\EndAccSupp{}}
+
 % French guillemets by raising small math ≪ and ≫ slightly.
 % Is how babel does it at least in PDFLaTeX since about 1996.
-\usepackage{newunicodechar}
 \newcommand{\CMGguillemet}[2]{%
   \BeginAccSupp{method=hex,unicode,ActualText=#1}%
     \leavevmode\raise0.25ex\hbox{$\scriptscriptstyle#2$}%
   \EndAccSupp{}}
-\newunicodechar{«}{\CMGguillemet{00AB}{\ll}}% « opening
-\newunicodechar{»}{\CMGguillemet{00BB}{\gg}}% » closing
+\newunicodechar{«}{\CMGguillemet{00AB}{\ll}}
+\newunicodechar{»}{\CMGguillemet{00BB}{\gg}}

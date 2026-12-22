@@ -1,0 +1,11 @@
+% absolute file path
+% https://github.com/latex3/luaotfload/issues/343
+\newcommand\abspath[1]{\directlua{
+  local parts = {}
+  local path = "\luaescapestring{#1}"
+  if path:sub(1, 1) ~= "/" then path = lfs.currentdir() .. "/" .. path end
+  for p in path:gmatch("[^/]+") do
+    if p == ".." then table.remove(parts) elseif p ~= "." then table.insert(parts, p) end
+  end
+  tex.sprint(-2, "/" .. table.concat(parts, "/"))
+}}

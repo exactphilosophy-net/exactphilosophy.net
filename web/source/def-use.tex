@@ -1,4 +1,7 @@
-\usepackage[quotedsentencespacing=classic]{cmgraded}
+% (don't use serif (\textrm) in core web because of series v1 appendix inclusion)
+\usepackage[quotedsentencespacing=classic,math=none]{cmgraded}
+\usepackage{unicode-math}
+\setmathfont[Path=\abspath{\web}/source/,Extension=.otf]{math}
 \usepackage[spanish,italian,french,ngerman,english,shorthands=off]{babel} % last is main
 \usepackage[hidelinks,pdfpagelabels=false]{hyperref}
 \usepackage{graphicx}

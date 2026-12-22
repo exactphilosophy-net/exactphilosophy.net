@@ -149,14 +149,3 @@ auch wenn sie ganz eigene schöne Eigenschaften hat.}
 
 \seriesBackCover
 
-\begin{luacode*}
-  for id, f in font.each() do
-    if (f.filename or "") == "" and f.type ~= "virtual" then
-      texio.write_nl("term and log",
-        string.format("FONT %d: name=%s fullname=%s format=%s embedding=%s",
-          id, tostring(f.name), tostring(f.fullname),
-          tostring(f.format), tostring(f.embedding)))
-    end
-  end
-\end{luacode*}
-
