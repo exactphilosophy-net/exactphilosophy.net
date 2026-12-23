@@ -70,3 +70,18 @@ unsure as ever if anything could still change noticeably...
 On the side, I removed the two "metaideas" articles: the first
 one was mostly not "Occam's razor", the second one reduced in
 the lead under "dreams" and no incentive to evolve it for now.
+
+### update 2026-12-23
+
+Restored the metaideas articles, with a bit of additional text
+to maybe explain them better. Is just so that whatever I find,
+seems either obviously / at first sight wrong to everybody or
+else obviously / at first sight nothing new - please take your
+time and think: what I am doing is exactly not copying what is
+already known with tiny variations, which would be what people
+usually call "new", but not really is, which is also why "AI"
+can emulate that to quite some degree.
+
+Maybe a bit preposterous to have said this, but I am certain that
+at least some of my findings / ideas (but more likely not all!)
+are worth way more than an "obviously / at first sight" look...

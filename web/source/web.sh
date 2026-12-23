@@ -94,6 +94,8 @@ function setup {
     cognition/quellen-der-erkenntnis
     elements/the-pyramids-and-the-four-elements
     elements/the-roots-of-the-four-elements-in-empedocles-poem-and-similarly-veiled-in-the-hippocratic-oath
+    meta/are-dark-matter-and-energy-neutrinos
+    meta/life-is-awareness
     paradoxes/paradox-of-love
     paradoxes/paradox-of-measurement
     paradoxes/paradox-of-solar-eclipses
