@@ -795,7 +795,7 @@ function validateImageLinks {
   cd "$gWebDir/source/noindex/odyssey"
   local nUnlinked=0
   local forum
-  for forum in usenet astro yijing babylon; do
+  for forum in usenet astro yijing babylon bigsur; do
     local files="$forum"
     if [ "$forum" == "astro" ];  then
       files="astro astro2"

@@ -85,3 +85,7 @@ can emulate that to quite some degree.
 Maybe a bit preposterous to have said this, but I am certain that
 at least some of my findings / ideas (but more likely not all!)
 are worth way more than an "obviously / at first sight" look...
+
+### update 2026-12-29
+
+wei chi, see inside...

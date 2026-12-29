@@ -1,0 +1,39 @@
+body.bigsur {
+  max-width: 800px;
+}
+
+img.emoji {
+  width: 1.27em;
+}
+
+span.header:before {
+  height: 4.4em;
+}
+
+.quote {
+  background-color: #eff;
+  border: 1px #6394bd solid;
+  width: 95%;
+  padding: 4px;
+}
+
+pre.code {
+  background-color: #eee;
+  border: 1px #888 solid;
+  width: 95%;
+  padding: 4px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+hr {
+  border-top: #1a1a1a;
+  margin-left: 0;
+  width: 60%;
+}
+
+.smaller { font-size: smaller }
+.larger { font-size: larger }
+.large { font-size: large}
+.x-large { font-size: x-large}
+.xx-large { font-size: xx-large}
