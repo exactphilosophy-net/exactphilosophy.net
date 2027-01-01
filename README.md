@@ -34,28 +34,32 @@ of pocket books in the future, most likely immediately based on LuaLaTeX
 with the font Alte Haas Grotesk, but that would only marginally influence
 the website, and I still hope to do some research, never say never.
 
-### update 2026-12-31
+### update 2027-01-01
 
-This year I switched to LuaLaTeX via the LaTeX package
-[cmgraded](https://ctan.org/pkg/cmgraded) that I wrote
-myself and which essentially preserves the quality of the
-original CM fonts with METAFONT blackening.
-I even wrote a 3-page article about this for TUGboat:
+In early August 2026, I switched to LuaLaTeX via the LaTeX package
+[cmgraded](https://ctan.org/pkg/cmgraded) that I wrote myself and
+which essentially (with maybe just a tiny degradation of quality)
+preserves the quality of the original CM fonts with METAFONT
+blackening. I even wrote a 3-page article about this for TUGboat:
 
 - Alain Stalder. [_A cmgraded Odyssey_](https://tug.org/TUGboat/tb47-3/tb147stalder-cmgraded.pdf).
   TUGboat, Volume 147 (2026), No. 3.
 
-In early October I seemingly (?) recovered my core idea
-in close to its original form
-and now things seem to be gently growing again.
+In early October 2026, I seemingly (?) recovered my core idea
+in close to its original form and now things seem to maybe
+be gently growing again.
 
-A bit later, I replaced Type 1 cmgraded math with a slightly
-patafont-blackened  version of “New Computer Modern Math”,
-in the very few places math symbols appear at all,
-plus is presumably will be used in the future xphi series,
-while I hope to write ELEMENTAL first in the time to come next…
+A bit later that autumn, I replaced Type 1 cmgraded math with
+a slightly patafont-blackened  version of _New Computer Modern Math_,
+in the very few places math symbols appear on my website at all,
+plus that font would presumably also be used in the future xphi series,
+while I hope to write ELEMENTAL essentially first…
 
-See the timeline for more details…
+See the timeline for more details, including the addition to relax
+on 1 Jan 2027: “No necessity to write the books, but in time maybe
+helpful and non-destructive.”. At the core of my heart, I consider
+what I wrote down on my website so far pretty accurate and to the
+point, both the scientific findings and the artistic ruminations.
 
 Updated omissions:
 
